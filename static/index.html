@@ -30,7 +30,6 @@
             min-height: 100vh;
         }
 
-        /* Header */
         .header {
             background: var(--surface);
             border-bottom: 1px solid var(--border);
@@ -39,190 +38,97 @@
             align-items: center;
             justify-content: space-between;
         }
-        .header h1 {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
+        .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
         .header h1 span { color: var(--primary); }
 
-        /* Tabs */
-        .tabs {
-            display: flex;
-            gap: 4px;
-            background: var(--surface2);
-            padding: 4px;
-            border-radius: var(--radius);
-        }
+        .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: var(--radius); }
         .tab {
-            padding: 8px 20px;
-            border: none;
-            background: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
+            padding: 8px 20px; border: none; background: none; color: var(--text-muted);
+            cursor: pointer; border-radius: 6px; font-size: 14px; font-weight: 500; transition: all 0.2s;
         }
-        .tab.active {
-            background: var(--primary);
-            color: white;
-        }
+        .tab.active { background: var(--primary); color: white; }
         .tab:hover:not(.active) { color: var(--text); }
 
-        /* Layout */
         .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
         .section { display: none; }
         .section.active { display: block; }
 
-        /* Cards */
         .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            margin-bottom: 20px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
         }
         .card h2 {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-size: 12px;
+            font-weight: 600; margin-bottom: 16px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; font-size: 12px;
         }
 
-        /* Form controls */
-        .controls {
-            display: flex;
-            gap: 12px;
-            align-items: flex-end;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
+        .controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px; }
         .control-group { display: flex; flex-direction: column; gap: 4px; }
         .control-group label {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-size: 12px; color: var(--text-muted); font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.5px;
         }
-        input[type="date"], input[type="text"], select {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
+        input[type="date"], input[type="text"], input[type="number"], select {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 12px; border-radius: 6px; font-size: 14px; outline: none;
         }
         input:focus, select:focus { border-color: var(--primary); }
 
         .btn {
-            padding: 8px 20px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
         }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-hover); }
-        .btn-outline {
-            background: none;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-        }
+        .btn-outline { background: none; border: 1px solid var(--border); color: var(--text-muted); }
         .btn-outline:hover { border-color: var(--primary); color: var(--text); }
+        .btn-danger { background: var(--red); color: white; }
+        .btn-danger:hover { background: #dc2626; }
 
-        /* Quick presets */
-        .presets {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
+        .presets { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
         .preset {
-            padding: 6px 14px;
-            border: 1px solid var(--border);
-            background: none;
-            color: var(--text-muted);
-            border-radius: 20px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 6px 14px; border: 1px solid var(--border); background: none;
+            color: var(--text-muted); border-radius: 20px; font-size: 12px;
+            cursor: pointer; transition: all 0.2s;
         }
         .preset:hover { border-color: var(--primary); color: var(--text); }
         .preset.active { background: var(--primary); border-color: var(--primary); color: white; }
 
-        /* Tables */
         .table-wrapper { overflow-x: auto; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th {
-            text-align: left;
-            padding: 10px 14px;
-            border-bottom: 2px solid var(--border);
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
+            text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border);
+            color: var(--text-muted); font-weight: 600; font-size: 12px;
+            text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
         }
-        td {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
+        td { padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
         tr:hover td { background: var(--surface2); }
         tr.total-row td {
-            font-weight: 700;
-            border-top: 2px solid var(--primary);
+            font-weight: 700; border-top: 2px solid var(--primary);
             background: rgba(99,102,241,0.05);
         }
         .change-positive { color: var(--green); }
         .change-negative { color: var(--red); }
         .change-neutral { color: var(--text-muted); }
 
-        /* KPI Cards */
         .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px; margin-bottom: 20px;
         }
         .kpi {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 16px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 16px;
         }
         .kpi-label {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 4px;
         }
         .kpi-value { font-size: 24px; font-weight: 700; }
         .kpi-change { font-size: 12px; margin-top: 4px; }
 
-        /* Upload area */
         .upload-area {
-            border: 2px dashed var(--border);
-            border-radius: var(--radius);
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
+            border: 2px dashed var(--border); border-radius: var(--radius);
+            padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s;
         }
         .upload-area:hover { border-color: var(--primary); }
         .upload-area.dragover { border-color: var(--primary); background: rgba(99,102,241,0.05); }
@@ -231,51 +137,34 @@
         .upload-text { color: var(--text-muted); font-size: 14px; }
         .upload-text strong { color: var(--text); }
 
-        /* Charts */
-        .chart-container {
-            position: relative;
-            height: 300px;
-            margin-top: 16px;
-        }
+        .chart-container { position: relative; height: 300px; margin-top: 16px; }
 
-        /* Status messages */
-        .status {
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin: 12px 0;
-            font-size: 14px;
-        }
+        .status { padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
         .status-success { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
         .status-error { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
 
-        /* Period labels */
-        .period-header {
-            display: flex;
-            gap: 24px;
-            margin-bottom: 12px;
-        }
+        .period-header { display: flex; gap: 24px; margin-bottom: 12px; }
         .period-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
+            display: inline-block; padding: 4px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 600;
         }
         .period-a { background: rgba(99,102,241,0.15); color: var(--primary-hover); }
         .period-b { background: rgba(34,197,94,0.15); color: var(--green); }
 
-        /* Manual entry form */
         .entry-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px; margin-bottom: 16px;
         }
-        .entry-grid input, .entry-grid select {
-            width: 100%;
+        .entry-grid input, .entry-grid select { width: 100%; }
+
+        .data-count {
+            font-size: 13px; color: var(--text-muted); margin-bottom: 12px;
         }
 
-        /* Responsive */
+        .export-bar {
+            display: flex; gap: 8px; margin-bottom: 16px; align-items: center;
+        }
+
         @media (max-width: 768px) {
             .header { padding: 12px 16px; flex-direction: column; gap: 12px; }
             .container { padding: 16px; }
@@ -298,9 +187,7 @@
 
 <div class="container">
 
-    <!-- ============================================================ -->
     <!-- COMPARISON TAB -->
-    <!-- ============================================================ -->
     <div id="compare" class="section active">
         <div class="card">
             <h2>Period Comparison</h2>
@@ -310,7 +197,6 @@
                 <button class="preset" data-preset="mom-full">Full Month vs Month</button>
                 <button class="preset" data-preset="custom">Custom</button>
             </div>
-
             <div class="controls">
                 <div class="control-group">
                     <label>Period A Start</label>
@@ -335,29 +221,22 @@
                 <button class="btn btn-primary" onclick="runComparison()">Compare</button>
             </div>
         </div>
-
         <div id="cmp-kpis" class="kpi-grid"></div>
-
         <div class="card" id="cmp-table-card" style="display:none">
             <h2>Detailed Comparison</h2>
             <div class="period-header">
                 <span class="period-badge period-a" id="cmp-label-a">Period A</span>
                 <span class="period-badge period-b" id="cmp-label-b">Period B</span>
             </div>
-            <div class="table-wrapper">
-                <table id="cmp-table"></table>
-            </div>
+            <div class="table-wrapper"><table id="cmp-table"></table></div>
         </div>
-
         <div class="card" id="cmp-chart-card" style="display:none">
             <h2>Visual Comparison</h2>
             <div class="chart-container"><canvas id="cmp-chart"></canvas></div>
         </div>
     </div>
 
-    <!-- ============================================================ -->
     <!-- SINGLE REPORT TAB -->
-    <!-- ============================================================ -->
     <div id="report" class="section">
         <div class="card">
             <h2>Report Period</h2>
@@ -383,23 +262,18 @@
                 <button class="btn btn-primary" onclick="runReport()">Generate Report</button>
             </div>
         </div>
-
         <div id="rpt-kpis" class="kpi-grid"></div>
-
         <div class="card" id="rpt-table-card" style="display:none">
             <h2>Report Data</h2>
             <div class="table-wrapper"><table id="rpt-table"></table></div>
         </div>
-
         <div class="card" id="rpt-chart-card" style="display:none">
             <h2>Daily Trend</h2>
             <div class="chart-container"><canvas id="rpt-chart"></canvas></div>
         </div>
     </div>
 
-    <!-- ============================================================ -->
     <!-- DATA TAB -->
-    <!-- ============================================================ -->
     <div id="data" class="section">
         <div class="card">
             <h2>Add Campaign Data</h2>
@@ -454,13 +328,20 @@
                 </div>
                 <button class="btn btn-primary" onclick="browseData()">Load</button>
             </div>
+            <div id="data-count" class="data-count"></div>
             <div class="table-wrapper"><table id="data-table"></table></div>
+        </div>
+
+        <div class="card">
+            <h2>Data Management</h2>
+            <div class="export-bar">
+                <button class="btn btn-outline" onclick="exportAllCSV()">Export All Data as CSV</button>
+                <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
         </div>
     </div>
 
-    <!-- ============================================================ -->
     <!-- IMPORT TAB -->
-    <!-- ============================================================ -->
     <div id="import" class="section">
         <div class="card">
             <h2>Import CSV</h2>
@@ -502,13 +383,219 @@
             </div>
             <button class="btn btn-outline" onclick="downloadTemplate()" style="margin-top: 12px;">Download Template CSV</button>
         </div>
+
+        <div class="card">
+            <h2>How It Works</h2>
+            <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                All data is stored in your <strong style="color:var(--text)">browser's localStorage</strong>.
+                Nothing is sent to any server. Your data stays on this device.<br>
+                Use <strong style="color:var(--text)">Export All Data as CSV</strong> in the Data tab to back up your data.
+            </p>
+        </div>
     </div>
 
 </div>
 
 <script>
 // =====================================================================
-// UTILITIES
+// LOCAL STORAGE DATA LAYER
+// =====================================================================
+const STORAGE_KEY = 'analitika_campaigns';
+
+function loadData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function upsertRow(row) {
+    const data = loadData();
+    const idx = data.findIndex(r => r.date === row.date && r.source === row.source);
+    if (idx >= 0) {
+        data[idx] = row;
+    } else {
+        data.push(row);
+    }
+    saveData(data);
+}
+
+function queryData(start, end, source) {
+    let data = loadData();
+    if (start) data = data.filter(r => r.date >= start);
+    if (end) data = data.filter(r => r.date <= end);
+    if (source) data = data.filter(r => r.source === source);
+    return data.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.source.localeCompare(b.source));
+}
+
+function getSources() {
+    const data = loadData();
+    return [...new Set(data.map(r => r.source))].sort();
+}
+
+// =====================================================================
+// AGGREGATION ENGINE
+// =====================================================================
+function aggregate(start, end, source) {
+    const rows = queryData(start, end, source);
+    const bySource = {};
+
+    rows.forEach(r => {
+        if (!bySource[r.source]) {
+            bySource[r.source] = { source: r.source, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+        }
+        const s = bySource[r.source];
+        s.spend += r.spend;
+        s.impressions += r.impressions;
+        s.clicks += r.clicks;
+        s.signups += r.signups;
+        s.ftds += r.ftds;
+    });
+
+    const results = Object.values(bySource).sort((a, b) => a.source.localeCompare(b.source));
+    results.forEach(r => {
+        r.spend = Math.round(r.spend * 100) / 100;
+        r.cpl = r.signups ? Math.round((r.spend / r.signups) * 100) / 100 : null;
+        r.cpa = r.ftds ? Math.round((r.spend / r.ftds) * 100) / 100 : null;
+        r.ctr = r.impressions ? Math.round((r.clicks / r.impressions) * 10000) / 100 : null;
+    });
+
+    if (results.length > 0) {
+        const totals = {
+            source: 'TOTAL',
+            spend: results.reduce((s, r) => s + r.spend, 0),
+            impressions: results.reduce((s, r) => s + r.impressions, 0),
+            clicks: results.reduce((s, r) => s + r.clicks, 0),
+            signups: results.reduce((s, r) => s + r.signups, 0),
+            ftds: results.reduce((s, r) => s + r.ftds, 0),
+        };
+        totals.spend = Math.round(totals.spend * 100) / 100;
+        totals.cpl = totals.signups ? Math.round((totals.spend / totals.signups) * 100) / 100 : null;
+        totals.cpa = totals.ftds ? Math.round((totals.spend / totals.ftds) * 100) / 100 : null;
+        totals.ctr = totals.impressions ? Math.round((totals.clicks / totals.impressions) * 10000) / 100 : null;
+        results.push(totals);
+    }
+
+    return results;
+}
+
+function aggregateDaily(start, end, source) {
+    const rows = queryData(start, end, source);
+    const byDate = {};
+
+    rows.forEach(r => {
+        if (!byDate[r.date]) {
+            byDate[r.date] = { date: r.date, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+        }
+        const d = byDate[r.date];
+        d.spend += r.spend;
+        d.impressions += r.impressions;
+        d.clicks += r.clicks;
+        d.signups += r.signups;
+        d.ftds += r.ftds;
+    });
+
+    return Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function compare(startA, endA, startB, endB, source) {
+    const periodA = aggregate(startA, endA, source);
+    const periodB = aggregate(startB, endB, source);
+
+    const lookupA = {};
+    periodA.forEach(r => lookupA[r.source] = r);
+    const lookupB = {};
+    periodB.forEach(r => lookupB[r.source] = r);
+
+    const allSources = [...new Set([...periodA.map(r => r.source), ...periodB.map(r => r.source)])];
+    // Keep TOTAL at the end
+    const sorted = allSources.filter(s => s !== 'TOTAL').sort();
+    if (allSources.includes('TOTAL')) sorted.push('TOTAL');
+
+    const metrics = ['spend', 'impressions', 'clicks', 'signups', 'ftds', 'cpl', 'cpa', 'ctr'];
+    const result = [];
+
+    sorted.forEach(src => {
+        const a = lookupA[src] || {};
+        const b = lookupB[src] || {};
+        const row = { source: src };
+        metrics.forEach(m => {
+            const va = a[m] != null ? a[m] : null;
+            const vb = b[m] != null ? b[m] : null;
+            row[m + '_a'] = va;
+            row[m + '_b'] = vb;
+            if (va != null && vb != null && va !== 0) {
+                row[m + '_change'] = Math.round(((vb - va) / Math.abs(va)) * 10000) / 100;
+            } else {
+                row[m + '_change'] = null;
+            }
+        });
+        result.push(row);
+    });
+
+    return result;
+}
+
+// =====================================================================
+// CSV PARSER (client-side)
+// =====================================================================
+function parseCSV(text) {
+    const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    if (lines.length < 2) return { rows: [], errors: ['CSV is empty'] };
+
+    const headerLine = lines[0];
+    const headers = headerLine.split(',').map(h => h.trim().toLowerCase().replace(/^["']|["']$/g, ''));
+    const required = ['date', 'source', 'spend', 'impressions', 'clicks', 'signups', 'ftds'];
+    const missing = required.filter(r => !headers.includes(r));
+    if (missing.length) {
+        return { rows: [], errors: [`Missing columns: ${missing.join(', ')}. Found: ${headers.join(', ')}`] };
+    }
+
+    const colIdx = {};
+    required.forEach(r => colIdx[r] = headers.indexOf(r));
+
+    const rows = [];
+    const errors = [];
+
+    for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        // Simple CSV split (handles basic cases)
+        const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+
+        try {
+            const dateVal = cols[colIdx.date];
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+                errors.push(`Row ${i + 1}: Invalid date format "${dateVal}" — use YYYY-MM-DD`);
+                continue;
+            }
+
+            rows.push({
+                date: dateVal,
+                source: cols[colIdx.source],
+                spend: parseFloat(cols[colIdx.spend]) || 0,
+                impressions: parseInt(cols[colIdx.impressions]) || 0,
+                clicks: parseInt(cols[colIdx.clicks]) || 0,
+                signups: parseInt(cols[colIdx.signups]) || 0,
+                ftds: parseInt(cols[colIdx.ftds]) || 0,
+            });
+        } catch (e) {
+            errors.push(`Row ${i + 1}: ${e.message}`);
+        }
+    }
+
+    return { rows, errors };
+}
+
+// =====================================================================
+// FORMATTERS
 // =====================================================================
 const fmt = {
     money: v => v == null ? '-' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
@@ -521,7 +608,6 @@ const fmt = {
         return `<span class="${cls}">${sign}${v.toFixed(1)}%</span>`;
     },
     changeInverted: v => {
-        // For CPA/CPL, lower is better
         if (v == null) return '<span class="change-neutral">-</span>';
         const cls = v < 0 ? 'change-positive' : v > 0 ? 'change-negative' : 'change-neutral';
         const sign = v > 0 ? '+' : '';
@@ -529,21 +615,14 @@ const fmt = {
     }
 };
 
+// =====================================================================
+// DATE UTILITIES
+// =====================================================================
 function dateStr(d) { return d.toISOString().split('T')[0]; }
-
 function getToday() { return new Date(); }
-
 function getMonthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
-
 function getMonthEnd(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
-
 function getPrevMonth(d) { return new Date(d.getFullYear(), d.getMonth() - 1, 1); }
-
-async function fetchJSON(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(await r.text());
-    return r.json();
-}
 
 // =====================================================================
 // TAB SWITCHING
@@ -560,21 +639,22 @@ document.querySelectorAll('.tab').forEach(tab => {
 // =====================================================================
 // LOAD SOURCES INTO ALL DROPDOWNS
 // =====================================================================
-async function loadSources() {
-    try {
-        const sources = await fetchJSON('/api/sources');
-        ['cmp-source', 'rpt-source', 'data-source'].forEach(id => {
-            const sel = document.getElementById(id);
-            const current = sel.value;
-            sel.innerHTML = '<option value="">All Sources</option>';
-            sources.forEach(s => {
-                sel.innerHTML += `<option value="${s}">${s}</option>`;
-            });
-            sel.value = current;
+function loadSourceDropdowns() {
+    const sources = getSources();
+    ['cmp-source', 'rpt-source', 'data-source'].forEach(id => {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">All Sources</option>';
+        sources.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s;
+            opt.textContent = s;
+            sel.appendChild(opt);
         });
-    } catch (e) { /* no data yet */ }
+        sel.value = current;
+    });
 }
-loadSources();
+loadSourceDropdowns();
 
 // =====================================================================
 // COMPARISON PRESETS
@@ -583,46 +663,31 @@ document.querySelectorAll('#compare-presets .preset').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('#compare-presets .preset').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-
         const today = getToday();
         const thisMonth = getMonthStart(today);
         const lastMonth = getPrevMonth(today);
 
         switch (btn.dataset.preset) {
             case 'biweekly': {
-                // Last month 1-16 vs this month 1-16
-                const aStart = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1);
-                const aEnd = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 16);
-                const bStart = new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1);
-                const bEnd = new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 16);
-                document.getElementById('cmp-start-a').value = dateStr(aStart);
-                document.getElementById('cmp-end-a').value = dateStr(aEnd);
-                document.getElementById('cmp-start-b').value = dateStr(bStart);
-                document.getElementById('cmp-end-b').value = dateStr(bEnd);
+                document.getElementById('cmp-start-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1));
+                document.getElementById('cmp-end-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 16));
+                document.getElementById('cmp-start-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1));
+                document.getElementById('cmp-end-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 16));
                 break;
             }
             case 'last-vs-this-month': {
-                // Same day range: last month 1-today's date vs this month 1-today's date
                 const day = today.getDate();
-                const aStart = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1);
-                const aEnd = new Date(lastMonth.getFullYear(), lastMonth.getMonth(), day);
-                const bStart = new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1);
-                const bEnd = today;
-                document.getElementById('cmp-start-a').value = dateStr(aStart);
-                document.getElementById('cmp-end-a').value = dateStr(aEnd);
-                document.getElementById('cmp-start-b').value = dateStr(bStart);
-                document.getElementById('cmp-end-b').value = dateStr(bEnd);
+                document.getElementById('cmp-start-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1));
+                document.getElementById('cmp-end-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), day));
+                document.getElementById('cmp-start-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1));
+                document.getElementById('cmp-end-b').value = dateStr(today);
                 break;
             }
             case 'mom-full': {
-                const aStart = lastMonth;
-                const aEnd = getMonthEnd(lastMonth);
-                const bStart = thisMonth;
-                const bEnd = getMonthEnd(thisMonth);
-                document.getElementById('cmp-start-a').value = dateStr(aStart);
-                document.getElementById('cmp-end-a').value = dateStr(aEnd);
-                document.getElementById('cmp-start-b').value = dateStr(bStart);
-                document.getElementById('cmp-end-b').value = dateStr(bEnd);
+                document.getElementById('cmp-start-a').value = dateStr(lastMonth);
+                document.getElementById('cmp-end-a').value = dateStr(getMonthEnd(lastMonth));
+                document.getElementById('cmp-start-b').value = dateStr(thisMonth);
+                document.getElementById('cmp-end-b').value = dateStr(getMonthEnd(thisMonth));
                 break;
             }
         }
@@ -636,7 +701,6 @@ document.querySelectorAll('#report-presets .preset').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('#report-presets .preset').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-
         const today = getToday();
         const thisMonth = getMonthStart(today);
         const lastMonth = getPrevMonth(today);
@@ -663,24 +727,24 @@ document.querySelectorAll('#report-presets .preset').forEach(btn => {
 // =====================================================================
 let cmpChart = null;
 
-async function runComparison() {
-    const params = new URLSearchParams({
-        start_a: document.getElementById('cmp-start-a').value,
-        end_a: document.getElementById('cmp-end-a').value,
-        start_b: document.getElementById('cmp-start-b').value,
-        end_b: document.getElementById('cmp-end-b').value,
-    });
-    const source = document.getElementById('cmp-source').value;
-    if (source) params.append('source', source);
+function runComparison() {
+    const startA = document.getElementById('cmp-start-a').value;
+    const endA = document.getElementById('cmp-end-a').value;
+    const startB = document.getElementById('cmp-start-b').value;
+    const endB = document.getElementById('cmp-end-b').value;
+    const source = document.getElementById('cmp-source').value || null;
 
-    const result = await fetchJSON('/api/compare?' + params);
-    const data = result.data;
+    if (!startA || !endA || !startB || !endB) {
+        alert('Please select all four dates for comparison.');
+        return;
+    }
 
-    // Update period labels
-    document.getElementById('cmp-label-a').textContent = `Period A: ${result.period_a.start} to ${result.period_a.end}`;
-    document.getElementById('cmp-label-b').textContent = `Period B: ${result.period_b.start} to ${result.period_b.end}`;
+    const data = compare(startA, endA, startB, endB, source);
 
-    // KPIs from TOTAL row
+    document.getElementById('cmp-label-a').textContent = `Period A: ${startA} to ${endA}`;
+    document.getElementById('cmp-label-b').textContent = `Period B: ${startB} to ${endB}`;
+
+    // KPIs
     const total = data.find(d => d.source === 'TOTAL');
     const kpiContainer = document.getElementById('cmp-kpis');
     if (total) {
@@ -701,13 +765,13 @@ async function runComparison() {
             </div>
         `).join('');
     } else {
-        kpiContainer.innerHTML = '';
+        kpiContainer.innerHTML = '<p style="color:var(--text-muted)">No data found for the selected periods.</p>';
     }
 
     // Table
     const tableCard = document.getElementById('cmp-table-card');
     const table = document.getElementById('cmp-table');
-    tableCard.style.display = 'block';
+    tableCard.style.display = data.length ? 'block' : 'none';
 
     const invertedMetrics = new Set(['spend_change', 'cpl_change', 'cpa_change']);
     const fmtMap = {
@@ -726,7 +790,7 @@ async function runComparison() {
         <th>CPA A</th><th>CPA B</th><th>Chg</th>
     </tr></thead><tbody>`;
 
-    const metrics = ['spend','impressions','clicks','signups','ftds','cpl','cpa'];
+    const metrics = ['spend', 'impressions', 'clicks', 'signups', 'ftds', 'cpl', 'cpa'];
 
     data.forEach(row => {
         const isTotal = row.source === 'TOTAL';
@@ -734,17 +798,16 @@ async function runComparison() {
         metrics.forEach(m => {
             const f = fmtMap[m];
             const changeFmt = invertedMetrics.has(m + '_change') ? fmt.changeInverted : fmt.change;
-            html += `<td>${f(row[m+'_a'])}</td><td>${f(row[m+'_b'])}</td><td>${changeFmt(row[m+'_change'])}</td>`;
+            html += `<td>${f(row[m + '_a'])}</td><td>${f(row[m + '_b'])}</td><td>${changeFmt(row[m + '_change'])}</td>`;
         });
         html += '</tr>';
     });
-
     html += '</tbody>';
     table.innerHTML = html;
 
     // Chart
     const chartCard = document.getElementById('cmp-chart-card');
-    chartCard.style.display = 'block';
+    chartCard.style.display = data.length ? 'block' : 'none';
     const sources = data.filter(d => d.source !== 'TOTAL').map(d => d.source);
 
     if (cmpChart) cmpChart.destroy();
@@ -754,12 +817,12 @@ async function runComparison() {
             labels: sources,
             datasets: [
                 {
-                    label: `Period A: Spend`,
+                    label: 'Period A: Spend',
                     data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_a || 0),
                     backgroundColor: 'rgba(99,102,241,0.7)',
                 },
                 {
-                    label: `Period B: Spend`,
+                    label: 'Period B: Spend',
                     data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_b || 0),
                     backgroundColor: 'rgba(34,197,94,0.7)',
                 },
@@ -782,18 +845,15 @@ async function runComparison() {
 // =====================================================================
 let rptChart = null;
 
-async function runReport() {
+function runReport() {
     const start = document.getElementById('rpt-start').value;
     const end = document.getElementById('rpt-end').value;
-    const source = document.getElementById('rpt-source').value;
+    const source = document.getElementById('rpt-source').value || null;
 
-    const params = new URLSearchParams({ start, end });
-    if (source) params.append('source', source);
+    if (!start || !end) { alert('Please select start and end dates.'); return; }
 
-    const [data, daily] = await Promise.all([
-        fetchJSON('/api/report?' + params),
-        fetchJSON('/api/daily?' + params),
-    ]);
+    const data = aggregate(start, end, source);
+    const daily = aggregateDaily(start, end, source);
 
     // KPIs
     const total = data.find(d => d.source === 'TOTAL');
@@ -815,11 +875,13 @@ async function runReport() {
                 <div class="kpi-value">${k.value}</div>
             </div>
         `).join('');
+    } else {
+        kpiContainer.innerHTML = '<p style="color:var(--text-muted)">No data found for the selected period.</p>';
     }
 
     // Table
     const tableCard = document.getElementById('rpt-table-card');
-    tableCard.style.display = 'block';
+    tableCard.style.display = data.length ? 'block' : 'none';
     let html = `<thead><tr>
         <th>Source</th><th>Spend</th><th>Impressions</th><th>Clicks</th>
         <th>CTR</th><th>Signups</th><th>FTDs</th><th>CPL</th><th>CPA</th>
@@ -843,77 +905,58 @@ async function runReport() {
 
     // Daily chart
     const chartCard = document.getElementById('rpt-chart-card');
-    chartCard.style.display = 'block';
+    chartCard.style.display = daily.length ? 'block' : 'none';
     if (rptChart) rptChart.destroy();
-    rptChart = new Chart(document.getElementById('rpt-chart'), {
-        type: 'line',
-        data: {
-            labels: daily.map(d => d.date),
-            datasets: [
-                {
-                    label: 'Spend',
-                    data: daily.map(d => d.spend),
-                    borderColor: '#6366f1',
-                    backgroundColor: 'rgba(99,102,241,0.1)',
-                    fill: true,
-                    tension: 0.3,
-                    yAxisID: 'y',
-                },
-                {
-                    label: 'Signups',
-                    data: daily.map(d => d.signups),
-                    borderColor: '#22c55e',
-                    backgroundColor: 'rgba(34,197,94,0.1)',
-                    fill: true,
-                    tension: 0.3,
-                    yAxisID: 'y1',
-                },
-                {
-                    label: 'FTDs',
-                    data: daily.map(d => d.ftds),
-                    borderColor: '#eab308',
-                    backgroundColor: 'rgba(234,179,8,0.1)',
-                    fill: true,
-                    tension: 0.3,
-                    yAxisID: 'y1',
-                },
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { labels: { color: '#8b8d9e' } } },
-            scales: {
-                x: { ticks: { color: '#8b8d9e' }, grid: { color: '#2e3245' } },
-                y: {
-                    type: 'linear', display: true, position: 'left',
-                    ticks: { color: '#6366f1', callback: v => '$' + v.toLocaleString() },
-                    grid: { color: '#2e3245' }
-                },
-                y1: {
-                    type: 'linear', display: true, position: 'right',
-                    ticks: { color: '#22c55e' },
-                    grid: { drawOnChartArea: false }
-                },
+    if (daily.length) {
+        rptChart = new Chart(document.getElementById('rpt-chart'), {
+            type: 'line',
+            data: {
+                labels: daily.map(d => d.date),
+                datasets: [
+                    {
+                        label: 'Spend', data: daily.map(d => d.spend),
+                        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)',
+                        fill: true, tension: 0.3, yAxisID: 'y',
+                    },
+                    {
+                        label: 'Signups', data: daily.map(d => d.signups),
+                        borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)',
+                        fill: true, tension: 0.3, yAxisID: 'y1',
+                    },
+                    {
+                        label: 'FTDs', data: daily.map(d => d.ftds),
+                        borderColor: '#eab308', backgroundColor: 'rgba(234,179,8,0.1)',
+                        fill: true, tension: 0.3, yAxisID: 'y1',
+                    },
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { labels: { color: '#8b8d9e' } } },
+                scales: {
+                    x: { ticks: { color: '#8b8d9e' }, grid: { color: '#2e3245' } },
+                    y: { type: 'linear', display: true, position: 'left',
+                        ticks: { color: '#6366f1', callback: v => '$' + v.toLocaleString() }, grid: { color: '#2e3245' } },
+                    y1: { type: 'linear', display: true, position: 'right',
+                        ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
+                }
             }
-        }
-    });
+        });
+    }
 }
 
 // =====================================================================
 // DATA BROWSING
 // =====================================================================
-async function browseData() {
-    const params = new URLSearchParams();
-    const start = document.getElementById('data-start').value;
-    const end = document.getElementById('data-end').value;
-    const source = document.getElementById('data-source').value;
-    if (start) params.append('start', start);
-    if (end) params.append('end', end);
-    if (source) params.append('source', source);
+function browseData() {
+    const start = document.getElementById('data-start').value || null;
+    const end = document.getElementById('data-end').value || null;
+    const source = document.getElementById('data-source').value || null;
 
-    const data = await fetchJSON('/api/campaigns?' + params);
+    const data = queryData(start, end, source);
+    document.getElementById('data-count').textContent = `${data.length} rows found`;
+
     let html = `<thead><tr>
         <th>Date</th><th>Source</th><th>Spend</th><th>Impressions</th>
         <th>Clicks</th><th>Signups</th><th>FTDs</th>
@@ -926,7 +969,7 @@ async function browseData() {
             <td>${fmt.number(row.ftds)}</td>
         </tr>`;
     });
-    if (data.length === 0) html += '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No data found</td></tr>';
+    if (!data.length) html += '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No data found. Import a CSV or add entries manually.</td></tr>';
     html += '</tbody>';
     document.getElementById('data-table').innerHTML = html;
 }
@@ -934,41 +977,34 @@ async function browseData() {
 // =====================================================================
 // MANUAL ENTRY
 // =====================================================================
-async function addEntry() {
-    const body = {
-        date: document.getElementById('entry-date').value,
-        source: document.getElementById('entry-source').value,
+function addEntry() {
+    const dateVal = document.getElementById('entry-date').value;
+    const sourceVal = document.getElementById('entry-source').value.trim();
+
+    if (!dateVal || !sourceVal) {
+        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date and Source are required</div>';
+        return;
+    }
+
+    upsertRow({
+        date: dateVal,
+        source: sourceVal,
         spend: parseFloat(document.getElementById('entry-spend').value) || 0,
         impressions: parseInt(document.getElementById('entry-impressions').value) || 0,
         clicks: parseInt(document.getElementById('entry-clicks').value) || 0,
         signups: parseInt(document.getElementById('entry-signups').value) || 0,
         ftds: parseInt(document.getElementById('entry-ftds').value) || 0,
-    };
+    });
 
-    if (!body.date || !body.source) {
-        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date and Source are required</div>';
-        return;
-    }
-
-    try {
-        await fetch('/api/campaigns', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-        document.getElementById('entry-status').innerHTML = '<div class="status status-success">Entry added successfully</div>';
-        loadSources();
-        // Clear form
-        ['entry-spend', 'entry-impressions', 'entry-clicks', 'entry-signups', 'entry-ftds'].forEach(id => {
-            document.getElementById(id).value = '';
-        });
-    } catch (e) {
-        document.getElementById('entry-status').innerHTML = `<div class="status status-error">Error: ${e.message}</div>`;
-    }
+    document.getElementById('entry-status').innerHTML = '<div class="status status-success">Entry added successfully</div>';
+    loadSourceDropdowns();
+    ['entry-spend', 'entry-impressions', 'entry-clicks', 'entry-signups', 'entry-ftds'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
 }
 
 // =====================================================================
-// CSV IMPORT
+// CSV IMPORT (client-side)
 // =====================================================================
 const uploadArea = document.getElementById('upload-area');
 const csvInput = document.getElementById('csv-input');
@@ -979,30 +1015,65 @@ uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag
 uploadArea.addEventListener('drop', e => {
     e.preventDefault();
     uploadArea.classList.remove('dragover');
-    if (e.dataTransfer.files.length) uploadCSV(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files.length) handleCSVFile(e.dataTransfer.files[0]);
 });
-csvInput.addEventListener('change', () => { if (csvInput.files.length) uploadCSV(csvInput.files[0]); });
+csvInput.addEventListener('change', () => { if (csvInput.files.length) handleCSVFile(csvInput.files[0]); });
 
-async function uploadCSV(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-        const r = await fetch('/api/import', { method: 'POST', body: formData });
-        const result = await r.json();
-        if (!r.ok) throw new Error(result.detail || 'Import failed');
-
-        let msg = `Imported ${result.imported} rows successfully.`;
-        if (result.errors.length) msg += ` ${result.errors.length} errors.`;
-
-        document.getElementById('import-status').innerHTML = `<div class="status status-success">${msg}</div>`;
-        if (result.errors.length) {
-            document.getElementById('import-status').innerHTML += `<div class="status status-error">${result.errors.join('<br>')}</div>`;
-        }
-        loadSources();
-    } catch (e) {
-        document.getElementById('import-status').innerHTML = `<div class="status status-error">Error: ${e.message}</div>`;
+function handleCSVFile(file) {
+    if (!file.name.endsWith('.csv')) {
+        document.getElementById('import-status').innerHTML = '<div class="status status-error">Only CSV files are accepted</div>';
+        return;
     }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const text = e.target.result;
+        const { rows, errors } = parseCSV(text);
+
+        if (errors.length && !rows.length) {
+            document.getElementById('import-status').innerHTML = `<div class="status status-error">${errors.join('<br>')}</div>`;
+            return;
+        }
+
+        rows.forEach(row => upsertRow(row));
+        loadSourceDropdowns();
+
+        let msg = `Imported ${rows.length} rows successfully.`;
+        document.getElementById('import-status').innerHTML = `<div class="status status-success">${msg}</div>`;
+        if (errors.length) {
+            document.getElementById('import-status').innerHTML += `<div class="status status-error">${errors.length} errors:<br>${errors.slice(0, 20).join('<br>')}</div>`;
+        }
+    };
+    reader.readAsText(file);
+}
+
+// =====================================================================
+// EXPORT & CLEAR
+// =====================================================================
+function exportAllCSV() {
+    const data = loadData();
+    if (!data.length) { alert('No data to export.'); return; }
+
+    const sorted = data.sort((a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source));
+    let csv = 'date,source,spend,impressions,clicks,signups,ftds\n';
+    sorted.forEach(r => {
+        csv += `${r.date},${r.source},${r.spend},${r.impressions},${r.clicks},${r.signups},${r.ftds}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `analitika_export_${dateStr(new Date())}.csv`;
+    a.click();
+}
+
+function clearAllData() {
+    const count = loadData().length;
+    if (!count) { alert('No data to clear.'); return; }
+    if (!confirm(`Are you sure you want to delete all ${count} rows? This cannot be undone.`)) return;
+    localStorage.removeItem(STORAGE_KEY);
+    loadSourceDropdowns();
+    alert('All data cleared.');
 }
 
 // =====================================================================
@@ -1017,7 +1088,9 @@ function downloadTemplate() {
     a.click();
 }
 
-// Set default dates
+// =====================================================================
+// INIT
+// =====================================================================
 const today = getToday();
 document.getElementById('rpt-start').value = dateStr(getMonthStart(today));
 document.getElementById('rpt-end').value = dateStr(today);
