@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analitika - Marketing Campaign Dashboard</title>
+    <title>Analitika</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <style>
         :root {
@@ -20,23 +20,15 @@
             --yellow: #eab308;
             --radius: 8px;
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
+            background: var(--bg); color: var(--text); min-height: 100vh;
         }
 
         .header {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 16px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            background: var(--surface); border-bottom: 1px solid var(--border);
+            padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
         }
         .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
         .header h1 span { color: var(--primary); }
@@ -84,17 +76,8 @@
         .btn-outline:hover { border-color: var(--primary); color: var(--text); }
         .btn-danger { background: var(--red); color: white; }
         .btn-danger:hover { background: #dc2626; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
 
-        .presets { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-        .preset {
-            padding: 6px 14px; border: 1px solid var(--border); background: none;
-            color: var(--text-muted); border-radius: 20px; font-size: 12px;
-            cursor: pointer; transition: all 0.2s;
-        }
-        .preset:hover { border-color: var(--primary); color: var(--text); }
-        .preset.active { background: var(--primary); border-color: var(--primary); color: white; }
-
-        .table-wrapper { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th {
             text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border);
@@ -107,12 +90,14 @@
             font-weight: 700; border-top: 2px solid var(--primary);
             background: rgba(99,102,241,0.05);
         }
+        .table-wrapper { overflow-x: auto; }
+
         .change-positive { color: var(--green); }
         .change-negative { color: var(--red); }
         .change-neutral { color: var(--text-muted); }
 
         .kpi-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 12px; margin-bottom: 20px;
         }
         .kpi {
@@ -128,22 +113,27 @@
 
         .upload-area {
             border: 2px dashed var(--border); border-radius: var(--radius);
-            padding: 40px; text-align: center; cursor: pointer; transition: all 0.2s;
+            padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s;
         }
         .upload-area:hover { border-color: var(--primary); }
         .upload-area.dragover { border-color: var(--primary); background: rgba(99,102,241,0.05); }
         .upload-area input { display: none; }
-        .upload-icon { font-size: 40px; margin-bottom: 12px; color: var(--text-muted); }
-        .upload-text { color: var(--text-muted); font-size: 14px; }
+        .upload-icon { font-size: 36px; margin-bottom: 8px; color: var(--text-muted); }
+        .upload-text { color: var(--text-muted); font-size: 13px; }
         .upload-text strong { color: var(--text); }
 
         .chart-container { position: relative; height: 300px; margin-top: 16px; }
 
-        .status { padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+        .status { padding: 10px 14px; border-radius: 6px; margin: 12px 0; font-size: 13px; }
         .status-success { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
         .status-error { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
 
-        .period-header { display: flex; gap: 24px; margin-bottom: 12px; }
+        .entry-row {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px; margin-bottom: 12px;
+        }
+        .entry-row input, .entry-row select { width: 100%; }
+
         .period-badge {
             display: inline-block; padding: 4px 10px; border-radius: 4px;
             font-size: 12px; font-weight: 600;
@@ -151,140 +141,66 @@
         .period-a { background: rgba(99,102,241,0.15); color: var(--primary-hover); }
         .period-b { background: rgba(34,197,94,0.15); color: var(--green); }
 
-        .entry-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 12px; margin-bottom: 16px;
-        }
-        .entry-grid input, .entry-grid select { width: 100%; }
+        .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-        .data-count {
-            font-size: 13px; color: var(--text-muted); margin-bottom: 12px;
+        .data-summary {
+            font-size: 13px; color: var(--text-muted); padding: 8px 0;
         }
 
-        .export-bar {
-            display: flex; gap: 8px; margin-bottom: 16px; align-items: center;
-        }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
         @media (max-width: 768px) {
             .header { padding: 12px 16px; flex-direction: column; gap: 12px; }
             .container { padding: 16px; }
             .controls { flex-direction: column; align-items: stretch; }
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .two-col { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <div class="header">
-    <h1><span>Analitika</span> | Campaign Dashboard</h1>
+    <h1><span>Analitika</span></h1>
     <div class="tabs">
-        <button class="tab active" data-tab="compare">Comparison</button>
-        <button class="tab" data-tab="report">Single Report</button>
-        <button class="tab" data-tab="data">Data</button>
-        <button class="tab" data-tab="import">Import</button>
+        <button class="tab active" data-tab="input">Unos podataka</button>
+        <button class="tab" data-tab="results">Rezultati</button>
     </div>
 </div>
 
 <div class="container">
 
-    <!-- COMPARISON TAB -->
-    <div id="compare" class="section active">
-        <div class="card">
-            <h2>Period Comparison</h2>
-            <div class="presets" id="compare-presets">
-                <button class="preset" data-preset="biweekly">Bi-Weekly (1-16)</button>
-                <button class="preset" data-preset="last-vs-this-month">Last Month vs This Month</button>
-                <button class="preset" data-preset="mom-full">Full Month vs Month</button>
-                <button class="preset" data-preset="custom">Custom</button>
-            </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label>Period A Start</label>
-                    <input type="date" id="cmp-start-a">
-                </div>
-                <div class="control-group">
-                    <label>Period A End</label>
-                    <input type="date" id="cmp-end-a">
-                </div>
-                <div class="control-group">
-                    <label>Period B Start</label>
-                    <input type="date" id="cmp-start-b">
-                </div>
-                <div class="control-group">
-                    <label>Period B End</label>
-                    <input type="date" id="cmp-end-b">
-                </div>
-                <div class="control-group">
-                    <label>Source</label>
-                    <select id="cmp-source"><option value="">All Sources</option></select>
-                </div>
-                <button class="btn btn-primary" onclick="runComparison()">Compare</button>
-            </div>
-        </div>
-        <div id="cmp-kpis" class="kpi-grid"></div>
-        <div class="card" id="cmp-table-card" style="display:none">
-            <h2>Detailed Comparison</h2>
-            <div class="period-header">
-                <span class="period-badge period-a" id="cmp-label-a">Period A</span>
-                <span class="period-badge period-b" id="cmp-label-b">Period B</span>
-            </div>
-            <div class="table-wrapper"><table id="cmp-table"></table></div>
-        </div>
-        <div class="card" id="cmp-chart-card" style="display:none">
-            <h2>Visual Comparison</h2>
-            <div class="chart-container"><canvas id="cmp-chart"></canvas></div>
-        </div>
-    </div>
+    <!-- ==================== UNOS PODATAKA ==================== -->
+    <div id="input" class="section active">
 
-    <!-- SINGLE REPORT TAB -->
-    <div id="report" class="section">
+        <!-- CSV IMPORT -->
         <div class="card">
-            <h2>Report Period</h2>
-            <div class="presets" id="report-presets">
-                <button class="preset" data-preset="first-half">1st - 16th This Month</button>
-                <button class="preset" data-preset="this-month">This Month</button>
-                <button class="preset" data-preset="last-month">Last Month</button>
-                <button class="preset" data-preset="custom">Custom</button>
+            <h2>Import CSV</h2>
+            <div class="upload-area" id="upload-area">
+                <input type="file" id="csv-input" accept=".csv">
+                <div class="upload-icon">&#8682;</div>
+                <p class="upload-text">
+                    <strong>Klikni ili povuci CSV</strong><br>
+                    Stupci: date, source, spend, impressions, clicks, signups, ftds
+                </p>
             </div>
-            <div class="controls">
-                <div class="control-group">
-                    <label>Start Date</label>
-                    <input type="date" id="rpt-start">
-                </div>
-                <div class="control-group">
-                    <label>End Date</label>
-                    <input type="date" id="rpt-end">
-                </div>
-                <div class="control-group">
-                    <label>Source</label>
-                    <select id="rpt-source"><option value="">All Sources</option></select>
-                </div>
-                <button class="btn btn-primary" onclick="runReport()">Generate Report</button>
+            <div id="import-status"></div>
+            <div style="margin-top: 12px;">
+                <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">Preuzmi primjer CSV</button>
             </div>
         </div>
-        <div id="rpt-kpis" class="kpi-grid"></div>
-        <div class="card" id="rpt-table-card" style="display:none">
-            <h2>Report Data</h2>
-            <div class="table-wrapper"><table id="rpt-table"></table></div>
-        </div>
-        <div class="card" id="rpt-chart-card" style="display:none">
-            <h2>Daily Trend</h2>
-            <div class="chart-container"><canvas id="rpt-chart"></canvas></div>
-        </div>
-    </div>
 
-    <!-- DATA TAB -->
-    <div id="data" class="section">
+        <!-- MANUAL ENTRY -->
         <div class="card">
-            <h2>Add Campaign Data</h2>
-            <div class="entry-grid">
+            <h2>Rucni unos</h2>
+            <div class="entry-row">
                 <div class="control-group">
-                    <label>Date</label>
+                    <label>Datum</label>
                     <input type="date" id="entry-date">
                 </div>
                 <div class="control-group">
                     <label>Source</label>
-                    <input type="text" id="entry-source" placeholder="e.g. Google Ads">
+                    <input type="text" id="entry-source" placeholder="npr. Google Ads">
                 </div>
                 <div class="control-group">
                     <label>Spend</label>
@@ -307,90 +223,89 @@
                     <input type="number" id="entry-ftds" placeholder="0">
                 </div>
             </div>
-            <button class="btn btn-primary" onclick="addEntry()">Add Entry</button>
+            <button class="btn btn-primary" onclick="addEntry()">Dodaj</button>
             <div id="entry-status"></div>
         </div>
 
+        <!-- DATA OVERVIEW -->
         <div class="card">
-            <h2>Browse Data</h2>
-            <div class="controls">
-                <div class="control-group">
-                    <label>From</label>
-                    <input type="date" id="data-start">
-                </div>
-                <div class="control-group">
-                    <label>To</label>
-                    <input type="date" id="data-end">
-                </div>
-                <div class="control-group">
-                    <label>Source</label>
-                    <select id="data-source"><option value="">All Sources</option></select>
-                </div>
-                <button class="btn btn-primary" onclick="browseData()">Load</button>
+            <h2>Ucitani podaci</h2>
+            <div class="toolbar" style="margin-bottom: 12px;">
+                <button class="btn btn-outline btn-sm" onclick="exportAllCSV()">Export CSV</button>
+                <button class="btn btn-danger btn-sm" onclick="clearAllData()">Obrisi sve</button>
             </div>
-            <div id="data-count" class="data-count"></div>
+            <div id="data-summary" class="data-summary"></div>
             <div class="table-wrapper"><table id="data-table"></table></div>
-        </div>
-
-        <div class="card">
-            <h2>Data Management</h2>
-            <div class="export-bar">
-                <button class="btn btn-outline" onclick="exportAllCSV()">Export All Data as CSV</button>
-                <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
-            </div>
         </div>
     </div>
 
-    <!-- IMPORT TAB -->
-    <div id="import" class="section">
+    <!-- ==================== REZULTATI ==================== -->
+    <div id="results" class="section">
+
+        <!-- PERIOD SELECTION -->
         <div class="card">
-            <h2>Import CSV</h2>
-            <div class="upload-area" id="upload-area">
-                <input type="file" id="csv-input" accept=".csv">
-                <div class="upload-icon">&#8682;</div>
-                <p class="upload-text">
-                    <strong>Click to upload</strong> or drag and drop<br>
-                    CSV file with columns: date, source, spend, impressions, clicks, signups, ftds
-                </p>
+            <h2>Odaberi period</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Od</label>
+                    <input type="date" id="rpt-start">
+                </div>
+                <div class="control-group">
+                    <label>Do</label>
+                    <input type="date" id="rpt-end">
+                </div>
+                <div class="control-group">
+                    <label>Source</label>
+                    <select id="rpt-source"><option value="">Svi</option></select>
+                </div>
             </div>
-            <div id="import-status"></div>
         </div>
 
-        <div class="card">
-            <h2>CSV Template</h2>
-            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">
-                Your CSV should have these columns. Date format: YYYY-MM-DD
-            </p>
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>date</th><th>source</th><th>spend</th>
-                            <th>impressions</th><th>clicks</th><th>signups</th><th>ftds</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>2026-01-01</td><td>Google Ads</td><td>1500.00</td>
-                            <td>50000</td><td>2500</td><td>150</td><td>25</td>
-                        </tr>
-                        <tr>
-                            <td>2026-01-01</td><td>Facebook</td><td>1200.00</td>
-                            <td>80000</td><td>3200</td><td>200</td><td>18</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <button class="btn btn-outline" onclick="downloadTemplate()" style="margin-top: 12px;">Download Template CSV</button>
+        <!-- KPI CARDS -->
+        <div id="rpt-kpis" class="kpi-grid"></div>
+
+        <!-- REPORT TABLE -->
+        <div class="card" id="rpt-table-card" style="display:none">
+            <h2>Pregled po izvoru</h2>
+            <div class="table-wrapper"><table id="rpt-table"></table></div>
         </div>
 
+        <!-- DAILY CHART -->
+        <div class="card" id="rpt-chart-card" style="display:none">
+            <h2>Dnevni trend</h2>
+            <div class="chart-container"><canvas id="rpt-chart"></canvas></div>
+        </div>
+
+        <!-- COMPARISON SECTION -->
         <div class="card">
-            <h2>How It Works</h2>
-            <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">
-                All data is stored in your <strong style="color:var(--text)">browser's localStorage</strong>.
-                Nothing is sent to any server. Your data stays on this device.<br>
-                Use <strong style="color:var(--text)">Export All Data as CSV</strong> in the Data tab to back up your data.
-            </p>
+            <h2>Usporedba s drugim periodom</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Usporedi s - Od</label>
+                    <input type="date" id="cmp-start">
+                </div>
+                <div class="control-group">
+                    <label>Usporedi s - Do</label>
+                    <input type="date" id="cmp-end">
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARISON RESULTS -->
+        <div id="cmp-section" style="display:none">
+            <div id="cmp-kpis" class="kpi-grid"></div>
+            <div class="card" id="cmp-table-card">
+                <h2>Usporedba</h2>
+                <div style="margin-bottom: 12px;">
+                    <span class="period-badge period-a" id="cmp-label-a">Period A</span>
+                    <span class="period-badge period-b" id="cmp-label-b" style="margin-left: 12px;">Period B</span>
+                </div>
+                <div class="table-wrapper"><table id="cmp-table"></table></div>
+            </div>
+            <div class="card" id="cmp-chart-card">
+                <h2>Grafik usporedbe</h2>
+                <div class="chart-container"><canvas id="cmp-chart"></canvas></div>
+            </div>
         </div>
     </div>
 
@@ -398,17 +313,13 @@
 
 <script>
 // =====================================================================
-// LOCAL STORAGE DATA LAYER
+// DATA LAYER (localStorage)
 // =====================================================================
 const STORAGE_KEY = 'analitika_campaigns';
 
 function loadData() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-        return [];
-    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch (e) { return []; }
 }
 
 function saveData(data) {
@@ -418,11 +329,8 @@ function saveData(data) {
 function upsertRow(row) {
     const data = loadData();
     const idx = data.findIndex(r => r.date === row.date && r.source === row.source);
-    if (idx >= 0) {
-        data[idx] = row;
-    } else {
-        data.push(row);
-    }
+    if (idx >= 0) data[idx] = row;
+    else data.push(row);
     saveData(data);
 }
 
@@ -435,72 +343,56 @@ function queryData(start, end, source) {
 }
 
 function getSources() {
-    const data = loadData();
-    return [...new Set(data.map(r => r.source))].sort();
+    return [...new Set(loadData().map(r => r.source))].sort();
 }
 
 // =====================================================================
-// AGGREGATION ENGINE
+// CALCULATIONS (automatic)
 // =====================================================================
+function calcMetrics(obj) {
+    obj.spend = Math.round(obj.spend * 100) / 100;
+    obj.cpl = obj.signups ? Math.round((obj.spend / obj.signups) * 100) / 100 : null;
+    obj.cpa = obj.ftds ? Math.round((obj.spend / obj.ftds) * 100) / 100 : null;
+    obj.ctr = obj.impressions ? Math.round((obj.clicks / obj.impressions) * 10000) / 100 : null;
+    return obj;
+}
+
 function aggregate(start, end, source) {
     const rows = queryData(start, end, source);
     const bySource = {};
 
     rows.forEach(r => {
-        if (!bySource[r.source]) {
+        if (!bySource[r.source])
             bySource[r.source] = { source: r.source, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
-        }
         const s = bySource[r.source];
-        s.spend += r.spend;
-        s.impressions += r.impressions;
-        s.clicks += r.clicks;
-        s.signups += r.signups;
-        s.ftds += r.ftds;
+        s.spend += r.spend; s.impressions += r.impressions; s.clicks += r.clicks;
+        s.signups += r.signups; s.ftds += r.ftds;
     });
 
     const results = Object.values(bySource).sort((a, b) => a.source.localeCompare(b.source));
-    results.forEach(r => {
-        r.spend = Math.round(r.spend * 100) / 100;
-        r.cpl = r.signups ? Math.round((r.spend / r.signups) * 100) / 100 : null;
-        r.cpa = r.ftds ? Math.round((r.spend / r.ftds) * 100) / 100 : null;
-        r.ctr = r.impressions ? Math.round((r.clicks / r.impressions) * 10000) / 100 : null;
-    });
+    results.forEach(r => calcMetrics(r));
 
     if (results.length > 0) {
-        const totals = {
-            source: 'TOTAL',
-            spend: results.reduce((s, r) => s + r.spend, 0),
-            impressions: results.reduce((s, r) => s + r.impressions, 0),
-            clicks: results.reduce((s, r) => s + r.clicks, 0),
-            signups: results.reduce((s, r) => s + r.signups, 0),
-            ftds: results.reduce((s, r) => s + r.ftds, 0),
-        };
-        totals.spend = Math.round(totals.spend * 100) / 100;
-        totals.cpl = totals.signups ? Math.round((totals.spend / totals.signups) * 100) / 100 : null;
-        totals.cpa = totals.ftds ? Math.round((totals.spend / totals.ftds) * 100) / 100 : null;
-        totals.ctr = totals.impressions ? Math.round((totals.clicks / totals.impressions) * 10000) / 100 : null;
-        results.push(totals);
+        const totals = { source: 'TOTAL', spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+        results.forEach(r => {
+            totals.spend += r.spend; totals.impressions += r.impressions;
+            totals.clicks += r.clicks; totals.signups += r.signups; totals.ftds += r.ftds;
+        });
+        results.push(calcMetrics(totals));
     }
-
     return results;
 }
 
 function aggregateDaily(start, end, source) {
     const rows = queryData(start, end, source);
     const byDate = {};
-
     rows.forEach(r => {
-        if (!byDate[r.date]) {
+        if (!byDate[r.date])
             byDate[r.date] = { date: r.date, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
-        }
         const d = byDate[r.date];
-        d.spend += r.spend;
-        d.impressions += r.impressions;
-        d.clicks += r.clicks;
-        d.signups += r.signups;
-        d.ftds += r.ftds;
+        d.spend += r.spend; d.impressions += r.impressions; d.clicks += r.clicks;
+        d.signups += r.signups; d.ftds += r.ftds;
     });
-
     return Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -508,89 +400,67 @@ function compare(startA, endA, startB, endB, source) {
     const periodA = aggregate(startA, endA, source);
     const periodB = aggregate(startB, endB, source);
 
-    const lookupA = {};
+    const lookupA = {}, lookupB = {};
     periodA.forEach(r => lookupA[r.source] = r);
-    const lookupB = {};
     periodB.forEach(r => lookupB[r.source] = r);
 
     const allSources = [...new Set([...periodA.map(r => r.source), ...periodB.map(r => r.source)])];
-    // Keep TOTAL at the end
     const sorted = allSources.filter(s => s !== 'TOTAL').sort();
     if (allSources.includes('TOTAL')) sorted.push('TOTAL');
 
     const metrics = ['spend', 'impressions', 'clicks', 'signups', 'ftds', 'cpl', 'cpa', 'ctr'];
-    const result = [];
-
-    sorted.forEach(src => {
-        const a = lookupA[src] || {};
-        const b = lookupB[src] || {};
+    return sorted.map(src => {
+        const a = lookupA[src] || {}, b = lookupB[src] || {};
         const row = { source: src };
         metrics.forEach(m => {
             const va = a[m] != null ? a[m] : null;
             const vb = b[m] != null ? b[m] : null;
             row[m + '_a'] = va;
             row[m + '_b'] = vb;
-            if (va != null && vb != null && va !== 0) {
-                row[m + '_change'] = Math.round(((vb - va) / Math.abs(va)) * 10000) / 100;
-            } else {
-                row[m + '_change'] = null;
-            }
+            row[m + '_change'] = (va != null && vb != null && va !== 0)
+                ? Math.round(((vb - va) / Math.abs(va)) * 10000) / 100
+                : null;
         });
-        result.push(row);
+        return row;
     });
-
-    return result;
 }
 
 // =====================================================================
-// CSV PARSER (client-side)
+// CSV PARSER
 // =====================================================================
 function parseCSV(text) {
     const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-    if (lines.length < 2) return { rows: [], errors: ['CSV is empty'] };
+    if (lines.length < 2) return { rows: [], errors: ['CSV je prazan'] };
 
-    const headerLine = lines[0];
-    const headers = headerLine.split(',').map(h => h.trim().toLowerCase().replace(/^["']|["']$/g, ''));
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/^["']|["']$/g, ''));
     const required = ['date', 'source', 'spend', 'impressions', 'clicks', 'signups', 'ftds'];
     const missing = required.filter(r => !headers.includes(r));
-    if (missing.length) {
-        return { rows: [], errors: [`Missing columns: ${missing.join(', ')}. Found: ${headers.join(', ')}`] };
-    }
+    if (missing.length) return { rows: [], errors: [`Nedostaju stupci: ${missing.join(', ')}`] };
 
     const colIdx = {};
     required.forEach(r => colIdx[r] = headers.indexOf(r));
 
-    const rows = [];
-    const errors = [];
-
+    const rows = [], errors = [];
     for (let i = 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
-
-        // Simple CSV split (handles basic cases)
         const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
-
         try {
             const dateVal = cols[colIdx.date];
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
-                errors.push(`Row ${i + 1}: Invalid date format "${dateVal}" — use YYYY-MM-DD`);
+                errors.push(`Red ${i + 1}: Neispravan format datuma "${dateVal}" — koristi YYYY-MM-DD`);
                 continue;
             }
-
             rows.push({
-                date: dateVal,
-                source: cols[colIdx.source],
+                date: dateVal, source: cols[colIdx.source],
                 spend: parseFloat(cols[colIdx.spend]) || 0,
                 impressions: parseInt(cols[colIdx.impressions]) || 0,
                 clicks: parseInt(cols[colIdx.clicks]) || 0,
                 signups: parseInt(cols[colIdx.signups]) || 0,
                 ftds: parseInt(cols[colIdx.ftds]) || 0,
             });
-        } catch (e) {
-            errors.push(`Row ${i + 1}: ${e.message}`);
-        }
+        } catch (e) { errors.push(`Red ${i + 1}: ${e.message}`); }
     }
-
     return { rows, errors };
 }
 
@@ -604,19 +474,17 @@ const fmt = {
     change: v => {
         if (v == null) return '<span class="change-neutral">-</span>';
         const cls = v > 0 ? 'change-positive' : v < 0 ? 'change-negative' : 'change-neutral';
-        const sign = v > 0 ? '+' : '';
-        return `<span class="${cls}">${sign}${v.toFixed(1)}%</span>`;
+        return `<span class="${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
     },
-    changeInverted: v => {
+    changeInv: v => {
         if (v == null) return '<span class="change-neutral">-</span>';
         const cls = v < 0 ? 'change-positive' : v > 0 ? 'change-negative' : 'change-neutral';
-        const sign = v > 0 ? '+' : '';
-        return `<span class="${cls}">${sign}${v.toFixed(1)}%</span>`;
+        return `<span class="${cls}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
     }
 };
 
 // =====================================================================
-// DATE UTILITIES
+// DATE HELPERS
 // =====================================================================
 function dateStr(d) { return d.toISOString().split('T')[0]; }
 function getToday() { return new Date(); }
@@ -633,204 +501,238 @@ document.querySelectorAll('.tab').forEach(tab => {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById(tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'results') refreshResults();
     });
 });
 
 // =====================================================================
-// LOAD SOURCES INTO ALL DROPDOWNS
+// SOURCE DROPDOWN
 // =====================================================================
-function loadSourceDropdowns() {
-    const sources = getSources();
-    ['cmp-source', 'rpt-source', 'data-source'].forEach(id => {
-        const sel = document.getElementById(id);
-        const current = sel.value;
-        sel.innerHTML = '<option value="">All Sources</option>';
-        sources.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s;
-            opt.textContent = s;
-            sel.appendChild(opt);
-        });
-        sel.value = current;
+function refreshSourceDropdown() {
+    const sel = document.getElementById('rpt-source');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Svi</option>';
+    getSources().forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        sel.appendChild(opt);
     });
+    sel.value = current;
 }
-loadSourceDropdowns();
 
 // =====================================================================
-// COMPARISON PRESETS
+// DATA OVERVIEW TABLE (on Input tab)
 // =====================================================================
-document.querySelectorAll('#compare-presets .preset').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('#compare-presets .preset').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const today = getToday();
-        const thisMonth = getMonthStart(today);
-        const lastMonth = getPrevMonth(today);
+function refreshDataOverview() {
+    const data = loadData();
+    const summary = document.getElementById('data-summary');
+    const table = document.getElementById('data-table');
 
-        switch (btn.dataset.preset) {
-            case 'biweekly': {
-                document.getElementById('cmp-start-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1));
-                document.getElementById('cmp-end-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 16));
-                document.getElementById('cmp-start-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1));
-                document.getElementById('cmp-end-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 16));
-                break;
-            }
-            case 'last-vs-this-month': {
-                const day = today.getDate();
-                document.getElementById('cmp-start-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), 1));
-                document.getElementById('cmp-end-a').value = dateStr(new Date(lastMonth.getFullYear(), lastMonth.getMonth(), day));
-                document.getElementById('cmp-start-b').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 1));
-                document.getElementById('cmp-end-b').value = dateStr(today);
-                break;
-            }
-            case 'mom-full': {
-                document.getElementById('cmp-start-a').value = dateStr(lastMonth);
-                document.getElementById('cmp-end-a').value = dateStr(getMonthEnd(lastMonth));
-                document.getElementById('cmp-start-b').value = dateStr(thisMonth);
-                document.getElementById('cmp-end-b').value = dateStr(getMonthEnd(thisMonth));
-                break;
-            }
-        }
+    if (!data.length) {
+        summary.textContent = 'Nema podataka. Importaj CSV ili dodaj rucno.';
+        table.innerHTML = '';
+        return;
+    }
+
+    const sources = [...new Set(data.map(r => r.source))].sort();
+    const dates = data.map(r => r.date).sort();
+    summary.textContent = `${data.length} redova | ${sources.length} izvora | ${dates[0]} do ${dates[dates.length - 1]}`;
+
+    // Show last 50 rows (most recent first)
+    const sorted = [...data].sort((a, b) => b.date.localeCompare(a.date) || a.source.localeCompare(b.source));
+    const shown = sorted.slice(0, 50);
+
+    let html = `<thead><tr>
+        <th>Datum</th><th>Source</th><th>Spend</th><th>Impr</th>
+        <th>Clicks</th><th>Signups</th><th>FTDs</th>
+    </tr></thead><tbody>`;
+    shown.forEach(r => {
+        html += `<tr>
+            <td>${r.date}</td><td>${r.source}</td>
+            <td>${fmt.money(r.spend)}</td><td>${fmt.number(r.impressions)}</td>
+            <td>${fmt.number(r.clicks)}</td><td>${fmt.number(r.signups)}</td>
+            <td>${fmt.number(r.ftds)}</td>
+        </tr>`;
     });
-});
+    if (data.length > 50) {
+        html += `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:12px;">... i jos ${data.length - 50} redova</td></tr>`;
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+}
 
 // =====================================================================
-// REPORT PRESETS
+// RESULTS - auto-refresh on any change
 // =====================================================================
-document.querySelectorAll('#report-presets .preset').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('#report-presets .preset').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const today = getToday();
-        const thisMonth = getMonthStart(today);
-        const lastMonth = getPrevMonth(today);
-
-        switch (btn.dataset.preset) {
-            case 'first-half':
-                document.getElementById('rpt-start').value = dateStr(thisMonth);
-                document.getElementById('rpt-end').value = dateStr(new Date(thisMonth.getFullYear(), thisMonth.getMonth(), 16));
-                break;
-            case 'this-month':
-                document.getElementById('rpt-start').value = dateStr(thisMonth);
-                document.getElementById('rpt-end').value = dateStr(today);
-                break;
-            case 'last-month':
-                document.getElementById('rpt-start').value = dateStr(lastMonth);
-                document.getElementById('rpt-end').value = dateStr(getMonthEnd(lastMonth));
-                break;
-        }
-    });
-});
-
-// =====================================================================
-// COMPARISON
-// =====================================================================
+let rptChart = null;
 let cmpChart = null;
 
-function runComparison() {
-    const startA = document.getElementById('cmp-start-a').value;
-    const endA = document.getElementById('cmp-end-a').value;
-    const startB = document.getElementById('cmp-start-b').value;
-    const endB = document.getElementById('cmp-end-b').value;
-    const source = document.getElementById('cmp-source').value || null;
+function refreshResults() {
+    const start = document.getElementById('rpt-start').value;
+    const end = document.getElementById('rpt-end').value;
+    const source = document.getElementById('rpt-source').value || null;
+
+    if (!start || !end) return;
+
+    refreshSourceDropdown();
+    const data = aggregate(start, end, source);
+    const daily = aggregateDaily(start, end, source);
+
+    // --- KPI CARDS ---
+    const total = data.find(d => d.source === 'TOTAL');
+    const kpiEl = document.getElementById('rpt-kpis');
+    if (total) {
+        const kpis = [
+            { label: 'Spend', value: fmt.money(total.spend) },
+            { label: 'Impressions', value: fmt.number(total.impressions) },
+            { label: 'Clicks', value: fmt.number(total.clicks) },
+            { label: 'CTR', value: fmt.pct(total.ctr) },
+            { label: 'Signups', value: fmt.number(total.signups) },
+            { label: 'FTDs', value: fmt.number(total.ftds) },
+            { label: 'CPL', value: fmt.money(total.cpl) },
+            { label: 'CPA', value: fmt.money(total.cpa) },
+        ];
+        kpiEl.innerHTML = kpis.map(k => `
+            <div class="kpi">
+                <div class="kpi-label">${k.label}</div>
+                <div class="kpi-value">${k.value}</div>
+            </div>
+        `).join('');
+    } else {
+        kpiEl.innerHTML = '<p style="color:var(--text-muted)">Nema podataka za odabrani period.</p>';
+    }
+
+    // --- TABLE ---
+    const tableCard = document.getElementById('rpt-table-card');
+    tableCard.style.display = data.length ? 'block' : 'none';
+    let html = `<thead><tr>
+        <th>Source</th><th>Spend</th><th>Impressions</th><th>Clicks</th>
+        <th>CTR</th><th>Signups</th><th>FTDs</th><th>CPL</th><th>CPA</th>
+    </tr></thead><tbody>`;
+    data.forEach(row => {
+        html += `<tr class="${row.source === 'TOTAL' ? 'total-row' : ''}">
+            <td>${row.source}</td>
+            <td>${fmt.money(row.spend)}</td><td>${fmt.number(row.impressions)}</td>
+            <td>${fmt.number(row.clicks)}</td><td>${fmt.pct(row.ctr)}</td>
+            <td>${fmt.number(row.signups)}</td><td>${fmt.number(row.ftds)}</td>
+            <td>${fmt.money(row.cpl)}</td><td>${fmt.money(row.cpa)}</td>
+        </tr>`;
+    });
+    html += '</tbody>';
+    document.getElementById('rpt-table').innerHTML = html;
+
+    // --- DAILY CHART ---
+    const chartCard = document.getElementById('rpt-chart-card');
+    chartCard.style.display = daily.length ? 'block' : 'none';
+    if (rptChart) rptChart.destroy();
+    if (daily.length) {
+        rptChart = new Chart(document.getElementById('rpt-chart'), {
+            type: 'line',
+            data: {
+                labels: daily.map(d => d.date),
+                datasets: [
+                    { label: 'Spend', data: daily.map(d => d.spend), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.3, yAxisID: 'y' },
+                    { label: 'Signups', data: daily.map(d => d.signups), borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)', fill: true, tension: 0.3, yAxisID: 'y1' },
+                    { label: 'FTDs', data: daily.map(d => d.ftds), borderColor: '#eab308', backgroundColor: 'rgba(234,179,8,0.1)', fill: true, tension: 0.3, yAxisID: 'y1' },
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { labels: { color: '#8b8d9e' } } },
+                scales: {
+                    x: { ticks: { color: '#8b8d9e' }, grid: { color: '#2e3245' } },
+                    y: { position: 'left', ticks: { color: '#6366f1', callback: v => '$' + v.toLocaleString() }, grid: { color: '#2e3245' } },
+                    y1: { position: 'right', ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
+                }
+            }
+        });
+    }
+
+    // --- COMPARISON ---
+    refreshComparison();
+}
+
+function refreshComparison() {
+    const startA = document.getElementById('cmp-start').value;
+    const endA = document.getElementById('cmp-end').value;
+    const startB = document.getElementById('rpt-start').value;
+    const endB = document.getElementById('rpt-end').value;
+    const source = document.getElementById('rpt-source').value || null;
+
+    const section = document.getElementById('cmp-section');
 
     if (!startA || !endA || !startB || !endB) {
-        alert('Please select all four dates for comparison.');
+        section.style.display = 'none';
         return;
     }
 
     const data = compare(startA, endA, startB, endB, source);
+    if (!data.length) { section.style.display = 'none'; return; }
 
-    document.getElementById('cmp-label-a').textContent = `Period A: ${startA} to ${endA}`;
-    document.getElementById('cmp-label-b').textContent = `Period B: ${startB} to ${endB}`;
+    section.style.display = 'block';
+    document.getElementById('cmp-label-a').textContent = `A: ${startA} - ${endA}`;
+    document.getElementById('cmp-label-b').textContent = `B: ${startB} - ${endB}`;
 
     // KPIs
     const total = data.find(d => d.source === 'TOTAL');
-    const kpiContainer = document.getElementById('cmp-kpis');
+    const kpiEl = document.getElementById('cmp-kpis');
     if (total) {
         const kpis = [
-            { label: 'Spend', a: fmt.money(total.spend_a), b: fmt.money(total.spend_b), change: fmt.changeInverted(total.spend_change) },
-            { label: 'Impressions', a: fmt.number(total.impressions_a), b: fmt.number(total.impressions_b), change: fmt.change(total.impressions_change) },
+            { label: 'Spend', a: fmt.money(total.spend_a), b: fmt.money(total.spend_b), change: fmt.changeInv(total.spend_change) },
             { label: 'Clicks', a: fmt.number(total.clicks_a), b: fmt.number(total.clicks_b), change: fmt.change(total.clicks_change) },
             { label: 'Signups', a: fmt.number(total.signups_a), b: fmt.number(total.signups_b), change: fmt.change(total.signups_change) },
             { label: 'FTDs', a: fmt.number(total.ftds_a), b: fmt.number(total.ftds_b), change: fmt.change(total.ftds_change) },
-            { label: 'CPL', a: fmt.money(total.cpl_a), b: fmt.money(total.cpl_b), change: fmt.changeInverted(total.cpl_change) },
-            { label: 'CPA', a: fmt.money(total.cpa_a), b: fmt.money(total.cpa_b), change: fmt.changeInverted(total.cpa_change) },
+            { label: 'CPL', a: fmt.money(total.cpl_a), b: fmt.money(total.cpl_b), change: fmt.changeInv(total.cpl_change) },
+            { label: 'CPA', a: fmt.money(total.cpa_a), b: fmt.money(total.cpa_b), change: fmt.changeInv(total.cpa_change) },
         ];
-        kpiContainer.innerHTML = kpis.map(k => `
+        kpiEl.innerHTML = kpis.map(k => `
             <div class="kpi">
                 <div class="kpi-label">${k.label}</div>
                 <div class="kpi-value">${k.b}</div>
                 <div class="kpi-change">vs ${k.a} ${k.change}</div>
             </div>
         `).join('');
-    } else {
-        kpiContainer.innerHTML = '<p style="color:var(--text-muted)">No data found for the selected periods.</p>';
     }
 
-    // Table
-    const tableCard = document.getElementById('cmp-table-card');
-    const table = document.getElementById('cmp-table');
-    tableCard.style.display = data.length ? 'block' : 'none';
-
+    // Comparison table
     const invertedMetrics = new Set(['spend_change', 'cpl_change', 'cpa_change']);
     const fmtMap = {
         spend: fmt.money, impressions: fmt.number, clicks: fmt.number,
         signups: fmt.number, ftds: fmt.number, cpl: fmt.money, cpa: fmt.money, ctr: fmt.pct
     };
-
-    let html = `<thead><tr>
-        <th>Source</th>
-        <th>Spend A</th><th>Spend B</th><th>Chg</th>
-        <th>Impr A</th><th>Impr B</th><th>Chg</th>
-        <th>Clicks A</th><th>Clicks B</th><th>Chg</th>
-        <th>Signups A</th><th>Signups B</th><th>Chg</th>
-        <th>FTDs A</th><th>FTDs B</th><th>Chg</th>
-        <th>CPL A</th><th>CPL B</th><th>Chg</th>
-        <th>CPA A</th><th>CPA B</th><th>Chg</th>
-    </tr></thead><tbody>`;
-
     const metrics = ['spend', 'impressions', 'clicks', 'signups', 'ftds', 'cpl', 'cpa'];
 
+    let html = `<thead><tr><th>Source</th>`;
+    metrics.forEach(m => { html += `<th>${m.toUpperCase()} A</th><th>${m.toUpperCase()} B</th><th>Chg</th>`; });
+    html += `</tr></thead><tbody>`;
+
     data.forEach(row => {
-        const isTotal = row.source === 'TOTAL';
-        html += `<tr class="${isTotal ? 'total-row' : ''}"><td>${row.source}</td>`;
+        html += `<tr class="${row.source === 'TOTAL' ? 'total-row' : ''}"><td>${row.source}</td>`;
         metrics.forEach(m => {
             const f = fmtMap[m];
-            const changeFmt = invertedMetrics.has(m + '_change') ? fmt.changeInverted : fmt.change;
+            const changeFmt = invertedMetrics.has(m + '_change') ? fmt.changeInv : fmt.change;
             html += `<td>${f(row[m + '_a'])}</td><td>${f(row[m + '_b'])}</td><td>${changeFmt(row[m + '_change'])}</td>`;
         });
         html += '</tr>';
     });
     html += '</tbody>';
-    table.innerHTML = html;
+    document.getElementById('cmp-table').innerHTML = html;
 
-    // Chart
-    const chartCard = document.getElementById('cmp-chart-card');
-    chartCard.style.display = data.length ? 'block' : 'none';
+    // Comparison chart
     const sources = data.filter(d => d.source !== 'TOTAL').map(d => d.source);
-
     if (cmpChart) cmpChart.destroy();
     cmpChart = new Chart(document.getElementById('cmp-chart'), {
         type: 'bar',
         data: {
             labels: sources,
             datasets: [
-                {
-                    label: 'Period A: Spend',
-                    data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_a || 0),
-                    backgroundColor: 'rgba(99,102,241,0.7)',
-                },
-                {
-                    label: 'Period B: Spend',
-                    data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_b || 0),
-                    backgroundColor: 'rgba(34,197,94,0.7)',
-                },
+                { label: 'Period A: Spend', data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_a || 0), backgroundColor: 'rgba(99,102,241,0.7)' },
+                { label: 'Period B: Spend', data: data.filter(d => d.source !== 'TOTAL').map(d => d.spend_b || 0), backgroundColor: 'rgba(34,197,94,0.7)' },
             ],
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             plugins: { legend: { labels: { color: '#8b8d9e' } } },
             scales: {
                 x: { ticks: { color: '#8b8d9e' }, grid: { color: '#2e3245' } },
@@ -841,138 +743,11 @@ function runComparison() {
 }
 
 // =====================================================================
-// SINGLE REPORT
+// AUTO-REFRESH: results update when dates/source change
 // =====================================================================
-let rptChart = null;
-
-function runReport() {
-    const start = document.getElementById('rpt-start').value;
-    const end = document.getElementById('rpt-end').value;
-    const source = document.getElementById('rpt-source').value || null;
-
-    if (!start || !end) { alert('Please select start and end dates.'); return; }
-
-    const data = aggregate(start, end, source);
-    const daily = aggregateDaily(start, end, source);
-
-    // KPIs
-    const total = data.find(d => d.source === 'TOTAL');
-    const kpiContainer = document.getElementById('rpt-kpis');
-    if (total) {
-        const kpis = [
-            { label: 'Total Spend', value: fmt.money(total.spend) },
-            { label: 'Impressions', value: fmt.number(total.impressions) },
-            { label: 'Clicks', value: fmt.number(total.clicks) },
-            { label: 'CTR', value: fmt.pct(total.ctr) },
-            { label: 'Signups', value: fmt.number(total.signups) },
-            { label: 'FTDs', value: fmt.number(total.ftds) },
-            { label: 'CPL', value: fmt.money(total.cpl) },
-            { label: 'CPA', value: fmt.money(total.cpa) },
-        ];
-        kpiContainer.innerHTML = kpis.map(k => `
-            <div class="kpi">
-                <div class="kpi-label">${k.label}</div>
-                <div class="kpi-value">${k.value}</div>
-            </div>
-        `).join('');
-    } else {
-        kpiContainer.innerHTML = '<p style="color:var(--text-muted)">No data found for the selected period.</p>';
-    }
-
-    // Table
-    const tableCard = document.getElementById('rpt-table-card');
-    tableCard.style.display = data.length ? 'block' : 'none';
-    let html = `<thead><tr>
-        <th>Source</th><th>Spend</th><th>Impressions</th><th>Clicks</th>
-        <th>CTR</th><th>Signups</th><th>FTDs</th><th>CPL</th><th>CPA</th>
-    </tr></thead><tbody>`;
-    data.forEach(row => {
-        const isTotal = row.source === 'TOTAL';
-        html += `<tr class="${isTotal ? 'total-row' : ''}">
-            <td>${row.source}</td>
-            <td>${fmt.money(row.spend)}</td>
-            <td>${fmt.number(row.impressions)}</td>
-            <td>${fmt.number(row.clicks)}</td>
-            <td>${fmt.pct(row.ctr)}</td>
-            <td>${fmt.number(row.signups)}</td>
-            <td>${fmt.number(row.ftds)}</td>
-            <td>${fmt.money(row.cpl)}</td>
-            <td>${fmt.money(row.cpa)}</td>
-        </tr>`;
-    });
-    html += '</tbody>';
-    document.getElementById('rpt-table').innerHTML = html;
-
-    // Daily chart
-    const chartCard = document.getElementById('rpt-chart-card');
-    chartCard.style.display = daily.length ? 'block' : 'none';
-    if (rptChart) rptChart.destroy();
-    if (daily.length) {
-        rptChart = new Chart(document.getElementById('rpt-chart'), {
-            type: 'line',
-            data: {
-                labels: daily.map(d => d.date),
-                datasets: [
-                    {
-                        label: 'Spend', data: daily.map(d => d.spend),
-                        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)',
-                        fill: true, tension: 0.3, yAxisID: 'y',
-                    },
-                    {
-                        label: 'Signups', data: daily.map(d => d.signups),
-                        borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)',
-                        fill: true, tension: 0.3, yAxisID: 'y1',
-                    },
-                    {
-                        label: 'FTDs', data: daily.map(d => d.ftds),
-                        borderColor: '#eab308', backgroundColor: 'rgba(234,179,8,0.1)',
-                        fill: true, tension: 0.3, yAxisID: 'y1',
-                    },
-                ]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { labels: { color: '#8b8d9e' } } },
-                scales: {
-                    x: { ticks: { color: '#8b8d9e' }, grid: { color: '#2e3245' } },
-                    y: { type: 'linear', display: true, position: 'left',
-                        ticks: { color: '#6366f1', callback: v => '$' + v.toLocaleString() }, grid: { color: '#2e3245' } },
-                    y1: { type: 'linear', display: true, position: 'right',
-                        ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
-                }
-            }
-        });
-    }
-}
-
-// =====================================================================
-// DATA BROWSING
-// =====================================================================
-function browseData() {
-    const start = document.getElementById('data-start').value || null;
-    const end = document.getElementById('data-end').value || null;
-    const source = document.getElementById('data-source').value || null;
-
-    const data = queryData(start, end, source);
-    document.getElementById('data-count').textContent = `${data.length} rows found`;
-
-    let html = `<thead><tr>
-        <th>Date</th><th>Source</th><th>Spend</th><th>Impressions</th>
-        <th>Clicks</th><th>Signups</th><th>FTDs</th>
-    </tr></thead><tbody>`;
-    data.forEach(row => {
-        html += `<tr>
-            <td>${row.date}</td><td>${row.source}</td>
-            <td>${fmt.money(row.spend)}</td><td>${fmt.number(row.impressions)}</td>
-            <td>${fmt.number(row.clicks)}</td><td>${fmt.number(row.signups)}</td>
-            <td>${fmt.number(row.ftds)}</td>
-        </tr>`;
-    });
-    if (!data.length) html += '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No data found. Import a CSV or add entries manually.</td></tr>';
-    html += '</tbody>';
-    document.getElementById('data-table').innerHTML = html;
-}
+['rpt-start', 'rpt-end', 'rpt-source', 'cmp-start', 'cmp-end'].forEach(id => {
+    document.getElementById(id).addEventListener('change', refreshResults);
+});
 
 // =====================================================================
 // MANUAL ENTRY
@@ -980,15 +755,13 @@ function browseData() {
 function addEntry() {
     const dateVal = document.getElementById('entry-date').value;
     const sourceVal = document.getElementById('entry-source').value.trim();
-
     if (!dateVal || !sourceVal) {
-        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date and Source are required</div>';
+        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Datum i Source su obavezni</div>';
         return;
     }
 
     upsertRow({
-        date: dateVal,
-        source: sourceVal,
+        date: dateVal, source: sourceVal,
         spend: parseFloat(document.getElementById('entry-spend').value) || 0,
         impressions: parseInt(document.getElementById('entry-impressions').value) || 0,
         clicks: parseInt(document.getElementById('entry-clicks').value) || 0,
@@ -996,53 +769,46 @@ function addEntry() {
         ftds: parseInt(document.getElementById('entry-ftds').value) || 0,
     });
 
-    document.getElementById('entry-status').innerHTML = '<div class="status status-success">Entry added successfully</div>';
-    loadSourceDropdowns();
+    document.getElementById('entry-status').innerHTML = '<div class="status status-success">Dodano!</div>';
     ['entry-spend', 'entry-impressions', 'entry-clicks', 'entry-signups', 'entry-ftds'].forEach(id => {
         document.getElementById(id).value = '';
     });
+    refreshSourceDropdown();
+    refreshDataOverview();
 }
 
 // =====================================================================
-// CSV IMPORT (client-side)
+// CSV IMPORT
 // =====================================================================
 const uploadArea = document.getElementById('upload-area');
 const csvInput = document.getElementById('csv-input');
-
 uploadArea.addEventListener('click', () => csvInput.click());
 uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
 uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
 uploadArea.addEventListener('drop', e => {
-    e.preventDefault();
-    uploadArea.classList.remove('dragover');
+    e.preventDefault(); uploadArea.classList.remove('dragover');
     if (e.dataTransfer.files.length) handleCSVFile(e.dataTransfer.files[0]);
 });
 csvInput.addEventListener('change', () => { if (csvInput.files.length) handleCSVFile(csvInput.files[0]); });
 
 function handleCSVFile(file) {
     if (!file.name.endsWith('.csv')) {
-        document.getElementById('import-status').innerHTML = '<div class="status status-error">Only CSV files are accepted</div>';
+        document.getElementById('import-status').innerHTML = '<div class="status status-error">Samo CSV datoteke</div>';
         return;
     }
-
     const reader = new FileReader();
     reader.onload = function(e) {
-        const text = e.target.result;
-        const { rows, errors } = parseCSV(text);
-
+        const { rows, errors } = parseCSV(e.target.result);
         if (errors.length && !rows.length) {
             document.getElementById('import-status').innerHTML = `<div class="status status-error">${errors.join('<br>')}</div>`;
             return;
         }
-
         rows.forEach(row => upsertRow(row));
-        loadSourceDropdowns();
-
-        let msg = `Imported ${rows.length} rows successfully.`;
-        document.getElementById('import-status').innerHTML = `<div class="status status-success">${msg}</div>`;
-        if (errors.length) {
-            document.getElementById('import-status').innerHTML += `<div class="status status-error">${errors.length} errors:<br>${errors.slice(0, 20).join('<br>')}</div>`;
-        }
+        refreshSourceDropdown();
+        refreshDataOverview();
+        document.getElementById('import-status').innerHTML = `<div class="status status-success">Importano ${rows.length} redova!</div>`;
+        if (errors.length)
+            document.getElementById('import-status').innerHTML += `<div class="status status-error">${errors.length} gresaka:<br>${errors.slice(0, 20).join('<br>')}</div>`;
     };
     reader.readAsText(file);
 }
@@ -1052,40 +818,30 @@ function handleCSVFile(file) {
 // =====================================================================
 function exportAllCSV() {
     const data = loadData();
-    if (!data.length) { alert('No data to export.'); return; }
-
+    if (!data.length) { alert('Nema podataka za export.'); return; }
     const sorted = data.sort((a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source));
     let csv = 'date,source,spend,impressions,clicks,signups,ftds\n';
-    sorted.forEach(r => {
-        csv += `${r.date},${r.source},${r.spend},${r.impressions},${r.clicks},${r.signups},${r.ftds}\n`;
-    });
-
+    sorted.forEach(r => { csv += `${r.date},${r.source},${r.spend},${r.impressions},${r.clicks},${r.signups},${r.ftds}\n`; });
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `analitika_export_${dateStr(new Date())}.csv`;
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = `analitika_${dateStr(new Date())}.csv`; a.click();
 }
 
 function clearAllData() {
     const count = loadData().length;
-    if (!count) { alert('No data to clear.'); return; }
-    if (!confirm(`Are you sure you want to delete all ${count} rows? This cannot be undone.`)) return;
+    if (!count) { alert('Nema podataka.'); return; }
+    if (!confirm(`Obrisati svih ${count} redova? Ovo se ne moze vratiti.`)) return;
     localStorage.removeItem(STORAGE_KEY);
-    loadSourceDropdowns();
-    alert('All data cleared.');
+    refreshSourceDropdown();
+    refreshDataOverview();
+    alert('Svi podaci obrisani.');
 }
 
-// =====================================================================
-// TEMPLATE DOWNLOAD
-// =====================================================================
 function downloadTemplate() {
-    const csv = 'date,source,spend,impressions,clicks,signups,ftds\n2026-01-01,Google Ads,1500.00,50000,2500,150,25\n2026-01-01,Facebook,1200.00,80000,3200,200,18\n2026-01-02,Google Ads,1450.00,48000,2400,140,22\n2026-01-02,Facebook,1100.00,75000,3000,180,15\n';
+    const csv = 'date,source,spend,impressions,clicks,signups,ftds\n2026-01-01,Google Ads,1500.00,50000,2500,150,25\n2026-01-01,Facebook,1200.00,80000,3200,200,18\n2026-01-02,Google Ads,1450.00,48000,2400,140,22\n';
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'campaign_template.csv';
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = 'analitika_template.csv'; a.click();
 }
 
 // =====================================================================
@@ -1094,6 +850,14 @@ function downloadTemplate() {
 const today = getToday();
 document.getElementById('rpt-start').value = dateStr(getMonthStart(today));
 document.getElementById('rpt-end').value = dateStr(today);
+
+// Set comparison to previous month by default
+const prevMonth = getPrevMonth(today);
+document.getElementById('cmp-start').value = dateStr(prevMonth);
+document.getElementById('cmp-end').value = dateStr(getMonthEnd(prevMonth));
+
+refreshSourceDropdown();
+refreshDataOverview();
 </script>
 
 </body>
