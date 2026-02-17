@@ -17,7 +17,8 @@ def init_db():
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS campaigns (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            date TEXT NOT NULL,
+            date_from TEXT NOT NULL,
+            date_to TEXT NOT NULL,
             source TEXT NOT NULL,
             spend REAL NOT NULL DEFAULT 0,
             impressions INTEGER NOT NULL DEFAULT 0,
@@ -25,12 +26,13 @@ def init_db():
             signups INTEGER NOT NULL DEFAULT 0,
             ftds INTEGER NOT NULL DEFAULT 0,
             created_at TEXT DEFAULT (datetime('now')),
-            UNIQUE(date, source)
+            UNIQUE(date_from, date_to, source)
         );
 
-        CREATE INDEX IF NOT EXISTS idx_campaigns_date ON campaigns(date);
+        CREATE INDEX IF NOT EXISTS idx_campaigns_date_from ON campaigns(date_from);
+        CREATE INDEX IF NOT EXISTS idx_campaigns_date_to ON campaigns(date_to);
         CREATE INDEX IF NOT EXISTS idx_campaigns_source ON campaigns(source);
-        CREATE INDEX IF NOT EXISTS idx_campaigns_date_source ON campaigns(date, source);
+        CREATE INDEX IF NOT EXISTS idx_campaigns_date_range_source ON campaigns(date_from, date_to, source);
     """)
     conn.commit()
     conn.close()

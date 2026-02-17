@@ -277,10 +277,17 @@
     <div id="data" class="section">
         <div class="card">
             <h2>Add Campaign Data</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">
+                Unesi podatke za date range (npr. 1-16 Jan). Ako je jedan dan, stavi isti datum u oba polja.
+            </p>
             <div class="entry-grid">
                 <div class="control-group">
-                    <label>Date</label>
-                    <input type="date" id="entry-date">
+                    <label>Date From</label>
+                    <input type="date" id="entry-date-from">
+                </div>
+                <div class="control-group">
+                    <label>Date To</label>
+                    <input type="date" id="entry-date-to">
                 </div>
                 <div class="control-group">
                     <label>Source</label>
@@ -350,7 +357,8 @@
                 <div class="upload-icon">&#8682;</div>
                 <p class="upload-text">
                     <strong>Click to upload</strong> or drag and drop<br>
-                    CSV file with columns: date, source, spend, impressions, clicks, signups, ftds
+                    CSV with columns: date_from, date_to, source, spend, impressions, clicks, signups, ftds<br>
+                    <span style="font-size:12px">(also supports legacy format with single 'date' column)</span>
                 </p>
             </div>
             <div id="import-status"></div>
@@ -359,24 +367,25 @@
         <div class="card">
             <h2>CSV Template</h2>
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 12px;">
-                Your CSV should have these columns. Date format: YYYY-MM-DD
+                CSV moze imati <strong style="color:var(--text)">date_from, date_to</strong> za date range,
+                ili samo <strong style="color:var(--text)">date</strong> za jedan dan. Format: YYYY-MM-DD
             </p>
             <div class="table-wrapper">
                 <table>
                     <thead>
                         <tr>
-                            <th>date</th><th>source</th><th>spend</th>
+                            <th>date_from</th><th>date_to</th><th>source</th><th>spend</th>
                             <th>impressions</th><th>clicks</th><th>signups</th><th>ftds</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>2026-01-01</td><td>Google Ads</td><td>1500.00</td>
-                            <td>50000</td><td>2500</td><td>150</td><td>25</td>
+                            <td>2026-01-01</td><td>2026-01-16</td><td>Google Ads</td><td>24000.00</td>
+                            <td>800000</td><td>40000</td><td>2400</td><td>400</td>
                         </tr>
                         <tr>
-                            <td>2026-01-01</td><td>Facebook</td><td>1200.00</td>
-                            <td>80000</td><td>3200</td><td>200</td><td>18</td>
+                            <td>2026-01-01</td><td>2026-01-16</td><td>Facebook</td><td>19200.00</td>
+                            <td>1280000</td><td>51200</td><td>3200</td><td>288</td>
                         </tr>
                     </tbody>
                 </table>
@@ -415,9 +424,20 @@ function saveData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+function migrateRow(row) {
+    // Backward compat: convert old {date} to {date_from, date_to}
+    if (row.date && !row.date_from) {
+        row.date_from = row.date;
+        row.date_to = row.date;
+        delete row.date;
+    }
+    return row;
+}
+
 function upsertRow(row) {
-    const data = loadData();
-    const idx = data.findIndex(r => r.date === row.date && r.source === row.source);
+    row = migrateRow(row);
+    const data = loadData().map(migrateRow);
+    const idx = data.findIndex(r => r.date_from === row.date_from && r.date_to === row.date_to && r.source === row.source);
     if (idx >= 0) {
         data[idx] = row;
     } else {
@@ -427,11 +447,12 @@ function upsertRow(row) {
 }
 
 function queryData(start, end, source) {
-    let data = loadData();
-    if (start) data = data.filter(r => r.date >= start);
-    if (end) data = data.filter(r => r.date <= end);
+    let data = loadData().map(migrateRow);
+    // Include entries fully contained within [start, end]
+    if (start) data = data.filter(r => r.date_from >= start);
+    if (end) data = data.filter(r => r.date_to <= end);
     if (source) data = data.filter(r => r.source === source);
-    return data.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.source.localeCompare(b.source));
+    return data.sort((a, b) => a.date_from < b.date_from ? -1 : a.date_from > b.date_from ? 1 : a.source.localeCompare(b.source));
 }
 
 function getSources() {
@@ -490,15 +511,39 @@ function aggregateDaily(start, end, source) {
     const byDate = {};
 
     rows.forEach(r => {
-        if (!byDate[r.date]) {
-            byDate[r.date] = { date: r.date, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+        if (r.date_from === r.date_to) {
+            // Single-day entry: add directly
+            const d = r.date_from;
+            if (!byDate[d]) {
+                byDate[d] = { date: d, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+            }
+            byDate[d].spend += r.spend;
+            byDate[d].impressions += r.impressions;
+            byDate[d].clicks += r.clicks;
+            byDate[d].signups += r.signups;
+            byDate[d].ftds += r.ftds;
+        } else {
+            // Range entry: distribute evenly across days
+            const from = new Date(r.date_from + 'T00:00:00');
+            const to = new Date(r.date_to + 'T00:00:00');
+            const days = Math.round((to - from) / 86400000) + 1;
+            if (days <= 0) return;
+            const cur = new Date(from);
+            while (cur <= to) {
+                const d = dateStr(cur);
+                if ((!start || d >= start) && (!end || d <= end)) {
+                    if (!byDate[d]) {
+                        byDate[d] = { date: d, spend: 0, impressions: 0, clicks: 0, signups: 0, ftds: 0 };
+                    }
+                    byDate[d].spend += r.spend / days;
+                    byDate[d].impressions += Math.round(r.impressions / days);
+                    byDate[d].clicks += Math.round(r.clicks / days);
+                    byDate[d].signups += Math.round(r.signups / days);
+                    byDate[d].ftds += Math.round(r.ftds / days);
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
         }
-        const d = byDate[r.date];
-        d.spend += r.spend;
-        d.impressions += r.impressions;
-        d.clicks += r.clicks;
-        d.signups += r.signups;
-        d.ftds += r.ftds;
     });
 
     return Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
@@ -551,14 +596,29 @@ function parseCSV(text) {
 
     const headerLine = lines[0];
     const headers = headerLine.split(',').map(h => h.trim().toLowerCase().replace(/^["']|["']$/g, ''));
-    const required = ['date', 'source', 'spend', 'impressions', 'clicks', 'signups', 'ftds'];
-    const missing = required.filter(r => !headers.includes(r));
+
+    // Support both new format (date_from, date_to) and legacy (date)
+    const hasRange = headers.includes('date_from') && headers.includes('date_to');
+    const hasSingle = headers.includes('date');
+
+    if (!hasRange && !hasSingle) {
+        return { rows: [], errors: [`Missing date columns. Use 'date_from,date_to' or 'date'. Found: ${headers.join(', ')}`] };
+    }
+
+    const metricCols = ['source', 'spend', 'impressions', 'clicks', 'signups', 'ftds'];
+    const missing = metricCols.filter(r => !headers.includes(r));
     if (missing.length) {
         return { rows: [], errors: [`Missing columns: ${missing.join(', ')}. Found: ${headers.join(', ')}`] };
     }
 
     const colIdx = {};
-    required.forEach(r => colIdx[r] = headers.indexOf(r));
+    metricCols.forEach(r => colIdx[r] = headers.indexOf(r));
+    if (hasRange) {
+        colIdx.date_from = headers.indexOf('date_from');
+        colIdx.date_to = headers.indexOf('date_to');
+    } else {
+        colIdx.date = headers.indexOf('date');
+    }
 
     const rows = [];
     const errors = [];
@@ -567,18 +627,34 @@ function parseCSV(text) {
         const line = lines[i].trim();
         if (!line) continue;
 
-        // Simple CSV split (handles basic cases)
         const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
 
         try {
-            const dateVal = cols[colIdx.date];
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
-                errors.push(`Row ${i + 1}: Invalid date format "${dateVal}" — use YYYY-MM-DD`);
+            let df, dt;
+            if (hasRange) {
+                df = cols[colIdx.date_from];
+                dt = cols[colIdx.date_to];
+            } else {
+                df = cols[colIdx.date];
+                dt = df;
+            }
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(df)) {
+                errors.push(`Row ${i + 1}: Invalid date format "${df}" — use YYYY-MM-DD`);
+                continue;
+            }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+                errors.push(`Row ${i + 1}: Invalid date_to format "${dt}" — use YYYY-MM-DD`);
+                continue;
+            }
+            if (dt < df) {
+                errors.push(`Row ${i + 1}: date_to (${dt}) is before date_from (${df})`);
                 continue;
             }
 
             rows.push({
-                date: dateVal,
+                date_from: df,
+                date_to: dt,
                 source: cols[colIdx.source],
                 spend: parseFloat(cols[colIdx.spend]) || 0,
                 impressions: parseInt(cols[colIdx.impressions]) || 0,
@@ -958,18 +1034,20 @@ function browseData() {
     document.getElementById('data-count').textContent = `${data.length} rows found`;
 
     let html = `<thead><tr>
-        <th>Date</th><th>Source</th><th>Spend</th><th>Impressions</th>
+        <th>Date From</th><th>Date To</th><th>Source</th><th>Spend</th><th>Impressions</th>
         <th>Clicks</th><th>Signups</th><th>FTDs</th>
     </tr></thead><tbody>`;
     data.forEach(row => {
+        const df = row.date_from || row.date;
+        const dt = row.date_to || row.date;
         html += `<tr>
-            <td>${row.date}</td><td>${row.source}</td>
+            <td>${df}</td><td>${dt}</td><td>${row.source}</td>
             <td>${fmt.money(row.spend)}</td><td>${fmt.number(row.impressions)}</td>
             <td>${fmt.number(row.clicks)}</td><td>${fmt.number(row.signups)}</td>
             <td>${fmt.number(row.ftds)}</td>
         </tr>`;
     });
-    if (!data.length) html += '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No data found. Import a CSV or add entries manually.</td></tr>';
+    if (!data.length) html += '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">No data found. Import a CSV or add entries manually.</td></tr>';
     html += '</tbody>';
     document.getElementById('data-table').innerHTML = html;
 }
@@ -978,16 +1056,23 @@ function browseData() {
 // MANUAL ENTRY
 // =====================================================================
 function addEntry() {
-    const dateVal = document.getElementById('entry-date').value;
+    const dateFrom = document.getElementById('entry-date-from').value;
+    const dateTo = document.getElementById('entry-date-to').value;
     const sourceVal = document.getElementById('entry-source').value.trim();
 
-    if (!dateVal || !sourceVal) {
-        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date and Source are required</div>';
+    if (!dateFrom || !dateTo || !sourceVal) {
+        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date From, Date To, and Source are required</div>';
+        return;
+    }
+
+    if (dateTo < dateFrom) {
+        document.getElementById('entry-status').innerHTML = '<div class="status status-error">Date To ne moze biti prije Date From</div>';
         return;
     }
 
     upsertRow({
-        date: dateVal,
+        date_from: dateFrom,
+        date_to: dateTo,
         source: sourceVal,
         spend: parseFloat(document.getElementById('entry-spend').value) || 0,
         impressions: parseInt(document.getElementById('entry-impressions').value) || 0,
@@ -996,7 +1081,8 @@ function addEntry() {
         ftds: parseInt(document.getElementById('entry-ftds').value) || 0,
     });
 
-    document.getElementById('entry-status').innerHTML = '<div class="status status-success">Entry added successfully</div>';
+    const rangeLabel = dateFrom === dateTo ? dateFrom : `${dateFrom} — ${dateTo}`;
+    document.getElementById('entry-status').innerHTML = `<div class="status status-success">Entry added: ${sourceVal} (${rangeLabel})</div>`;
     loadSourceDropdowns();
     ['entry-spend', 'entry-impressions', 'entry-clicks', 'entry-signups', 'entry-ftds'].forEach(id => {
         document.getElementById(id).value = '';
@@ -1051,13 +1137,13 @@ function handleCSVFile(file) {
 // EXPORT & CLEAR
 // =====================================================================
 function exportAllCSV() {
-    const data = loadData();
+    const data = loadData().map(migrateRow);
     if (!data.length) { alert('No data to export.'); return; }
 
-    const sorted = data.sort((a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source));
-    let csv = 'date,source,spend,impressions,clicks,signups,ftds\n';
+    const sorted = data.sort((a, b) => (a.date_from || '').localeCompare(b.date_from || '') || a.source.localeCompare(b.source));
+    let csv = 'date_from,date_to,source,spend,impressions,clicks,signups,ftds\n';
     sorted.forEach(r => {
-        csv += `${r.date},${r.source},${r.spend},${r.impressions},${r.clicks},${r.signups},${r.ftds}\n`;
+        csv += `${r.date_from},${r.date_to},${r.source},${r.spend},${r.impressions},${r.clicks},${r.signups},${r.ftds}\n`;
     });
 
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -1080,7 +1166,7 @@ function clearAllData() {
 // TEMPLATE DOWNLOAD
 // =====================================================================
 function downloadTemplate() {
-    const csv = 'date,source,spend,impressions,clicks,signups,ftds\n2026-01-01,Google Ads,1500.00,50000,2500,150,25\n2026-01-01,Facebook,1200.00,80000,3200,200,18\n2026-01-02,Google Ads,1450.00,48000,2400,140,22\n2026-01-02,Facebook,1100.00,75000,3000,180,15\n';
+    const csv = 'date_from,date_to,source,spend,impressions,clicks,signups,ftds\n2026-01-01,2026-01-16,Google Ads,24000.00,800000,40000,2400,400\n2026-01-01,2026-01-16,Facebook,19200.00,1280000,51200,3200,288\n2026-01-17,2026-01-31,Google Ads,22500.00,750000,37500,2250,375\n2026-01-17,2026-01-31,Facebook,18000.00,1200000,48000,3000,270\n';
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

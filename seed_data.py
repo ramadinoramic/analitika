@@ -30,36 +30,66 @@ def vary(val, pct=0.30):
 
 
 def generate(start_date: date, end_date: date):
+    """Generate sample data using bi-weekly date ranges (1-16 and 17-end of month)."""
     init_db()
     conn = get_db()
     count = 0
+
+    # Build date ranges: 1-16 and 17-end for each month in the range
+    ranges = []
     d = start_date
     while d <= end_date:
+        year, month = d.year, d.month
+        mid = date(year, month, 16)
+        if month == 12:
+            month_end = date(year + 1, 1, 1) - timedelta(days=1)
+        else:
+            month_end = date(year, month + 1, 1) - timedelta(days=1)
+
+        # First half: 1-16
+        r_start = date(year, month, 1)
+        r_end = min(mid, end_date)
+        if r_start >= start_date and r_start <= end_date:
+            ranges.append((r_start, r_end))
+
+        # Second half: 17-end
+        r_start2 = date(year, month, 17)
+        r_end2 = min(month_end, end_date)
+        if r_start2 >= start_date and r_start2 <= end_date:
+            ranges.append((r_start2, r_end2))
+
+        # Move to next month
+        if month == 12:
+            d = date(year + 1, 1, 1)
+        else:
+            d = date(year, month + 1, 1)
+
+    for r_start, r_end in ranges:
+        days = (r_end - r_start).days + 1
         for source in SOURCES:
             b = BASE[source]
-            spend = round(vary(b["spend"]) + random.random() * 100, 2)
+            spend = round((vary(b["spend"]) + random.random() * 100) * days, 2)
             if source == "Organic SEO":
                 spend = 0
-            impressions = vary(b["impressions"])
-            clicks = vary(b["clicks"])
-            signups = vary(b["signups"])
-            ftds = vary(b["ftds"])
+            impressions = vary(b["impressions"]) * days
+            clicks = vary(b["clicks"]) * days
+            signups = vary(b["signups"]) * days
+            ftds = vary(b["ftds"]) * days
 
             conn.execute(
-                """INSERT INTO campaigns (date, source, spend, impressions, clicks, signups, ftds)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)
-                   ON CONFLICT(date, source) DO UPDATE SET
+                """INSERT INTO campaigns (date_from, date_to, source, spend, impressions, clicks, signups, ftds)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(date_from, date_to, source) DO UPDATE SET
                        spend=excluded.spend, impressions=excluded.impressions,
                        clicks=excluded.clicks, signups=excluded.signups, ftds=excluded.ftds
                 """,
-                (d.isoformat(), source, spend, impressions, clicks, signups, ftds),
+                (r_start.isoformat(), r_end.isoformat(), source, spend, impressions, clicks, signups, ftds),
             )
             count += 1
-        d += timedelta(days=1)
 
     conn.commit()
     conn.close()
-    print(f"Seeded {count} rows from {start_date} to {end_date}")
+    print(f"Seeded {count} rows ({len(ranges)} date ranges) from {start_date} to {end_date}")
 
 
 if __name__ == "__main__":

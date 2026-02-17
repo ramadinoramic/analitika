@@ -25,8 +25,9 @@ def startup():
 async def import_csv(file: UploadFile = File(...)):
     """Import campaign data from CSV.
 
-    Expected columns: date, source, spend, impressions, clicks, signups, ftds
-    Date format: YYYY-MM-DD
+    Supports two formats:
+    - date_from, date_to, source, spend, impressions, clicks, signups, ftds
+    - date, source, spend, impressions, clicks, signups, ftds  (single-day, backward compat)
     """
     if not file.filename.endswith(".csv"):
         raise HTTPException(400, "Only CSV files are accepted")
@@ -35,30 +36,50 @@ async def import_csv(file: UploadFile = File(...)):
     text = content.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
 
-    required = {"date", "source", "spend", "impressions", "clicks", "signups", "ftds"}
-    if not required.issubset({c.strip().lower() for c in reader.fieldnames or []}):
+    headers = {c.strip().lower() for c in reader.fieldnames or []}
+
+    # Determine format: new (date_from/date_to) or legacy (date)
+    has_range = "date_from" in headers and "date_to" in headers
+    has_single = "date" in headers
+
+    if not has_range and not has_single:
+        raise HTTPException(400, "CSV must contain either 'date_from' and 'date_to' columns, or a 'date' column.")
+
+    required_metrics = {"source", "spend", "impressions", "clicks", "signups", "ftds"}
+    if not required_metrics.issubset(headers):
         raise HTTPException(
             400,
-            f"CSV must contain columns: {', '.join(sorted(required))}. "
+            f"CSV must contain columns: {', '.join(sorted(required_metrics))}. "
             f"Found: {', '.join(reader.fieldnames or [])}",
         )
 
     conn = get_db()
     inserted = 0
-    updated = 0
     errors = []
 
     for i, row in enumerate(reader, start=2):
         try:
             norm = {k.strip().lower(): v.strip() for k, v in row.items()}
-            d = norm["date"]
+
+            if has_range:
+                df = norm["date_from"]
+                dt = norm["date_to"]
+            else:
+                df = norm["date"]
+                dt = norm["date"]
+
             # Validate date format
-            datetime.strptime(d, "%Y-%m-%d")
+            datetime.strptime(df, "%Y-%m-%d")
+            datetime.strptime(dt, "%Y-%m-%d")
+
+            if dt < df:
+                errors.append(f"Row {i}: date_to ({dt}) is before date_from ({df})")
+                continue
 
             conn.execute(
-                """INSERT INTO campaigns (date, source, spend, impressions, clicks, signups, ftds)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)
-                   ON CONFLICT(date, source) DO UPDATE SET
+                """INSERT INTO campaigns (date_from, date_to, source, spend, impressions, clicks, signups, ftds)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(date_from, date_to, source) DO UPDATE SET
                        spend=excluded.spend,
                        impressions=excluded.impressions,
                        clicks=excluded.clicks,
@@ -66,7 +87,8 @@ async def import_csv(file: UploadFile = File(...)):
                        ftds=excluded.ftds
                 """,
                 (
-                    d,
+                    df,
+                    dt,
                     norm["source"],
                     float(norm["spend"]),
                     int(norm["impressions"]),
@@ -94,18 +116,33 @@ async def import_csv(file: UploadFile = File(...)):
 
 @app.post("/api/campaigns")
 async def add_campaign(request: Request):
-    """Add a single campaign data row."""
+    """Add a single campaign data row (supports date range)."""
     body = await request.json()
-    required = ["date", "source", "spend", "impressions", "clicks", "signups", "ftds"]
+
+    # Accept either date_from/date_to or legacy date
+    if "date_from" not in body:
+        if "date" in body:
+            body["date_from"] = body["date"]
+            body["date_to"] = body["date"]
+        else:
+            raise HTTPException(400, "Missing field: date_from")
+
+    if "date_to" not in body:
+        body["date_to"] = body["date_from"]
+
+    required = ["date_from", "date_to", "source", "spend", "impressions", "clicks", "signups", "ftds"]
     for field in required:
         if field not in body:
             raise HTTPException(400, f"Missing field: {field}")
 
+    if body["date_to"] < body["date_from"]:
+        raise HTTPException(400, "date_to cannot be before date_from")
+
     conn = get_db()
     conn.execute(
-        """INSERT INTO campaigns (date, source, spend, impressions, clicks, signups, ftds)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(date, source) DO UPDATE SET
+        """INSERT INTO campaigns (date_from, date_to, source, spend, impressions, clicks, signups, ftds)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(date_from, date_to, source) DO UPDATE SET
                spend=excluded.spend,
                impressions=excluded.impressions,
                clicks=excluded.clicks,
@@ -113,7 +150,8 @@ async def add_campaign(request: Request):
                ftds=excluded.ftds
         """,
         (
-            body["date"],
+            body["date_from"],
+            body["date_to"],
             body["source"],
             float(body["spend"]),
             int(body["impressions"]),
@@ -149,21 +187,22 @@ def list_campaigns(
     end: Optional[str] = None,
     source: Optional[str] = None,
 ):
+    """List campaigns. Entries are included if fully contained in [start, end]."""
     conn = get_db()
     query = "SELECT * FROM campaigns WHERE 1=1"
     params = []
 
     if start:
-        query += " AND date >= ?"
+        query += " AND date_from >= ?"
         params.append(start)
     if end:
-        query += " AND date <= ?"
+        query += " AND date_to <= ?"
         params.append(end)
     if source:
         query += " AND source = ?"
         params.append(source)
 
-    query += " ORDER BY date DESC, source"
+    query += " ORDER BY date_from DESC, date_to DESC, source"
     rows = conn.execute(query, params).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -174,6 +213,7 @@ def list_campaigns(
 # ---------------------------------------------------------------------------
 
 def _aggregate(start: str, end: str, source: Optional[str] = None):
+    """Aggregate entries fully contained within [start, end]."""
     conn = get_db()
     query = """
         SELECT
@@ -184,7 +224,7 @@ def _aggregate(start: str, end: str, source: Optional[str] = None):
             SUM(signups) as signups,
             SUM(ftds) as ftds
         FROM campaigns
-        WHERE date >= ? AND date <= ?
+        WHERE date_from >= ? AND date_to <= ?
     """
     params: list = [start, end]
     if source:
@@ -292,22 +332,24 @@ def daily(
     source: Optional[str] = None,
 ):
     conn = get_db()
+    # For single-day entries (date_from == date_to), group by date
     query = """
         SELECT
-            date,
+            date_from as date,
             SUM(spend) as spend,
             SUM(impressions) as impressions,
             SUM(clicks) as clicks,
             SUM(signups) as signups,
             SUM(ftds) as ftds
         FROM campaigns
-        WHERE date >= ? AND date <= ?
+        WHERE date_from >= ? AND date_to <= ?
+          AND date_from = date_to
     """
     params: list = [start, end]
     if source:
         query += " AND source = ?"
         params.append(source)
-    query += " GROUP BY date ORDER BY date"
+    query += " GROUP BY date_from ORDER BY date_from"
 
     rows = conn.execute(query, params).fetchall()
     conn.close()
@@ -328,10 +370,10 @@ def delete_campaigns(
     query = "DELETE FROM campaigns WHERE 1=1"
     params = []
     if start:
-        query += " AND date >= ?"
+        query += " AND date_from >= ?"
         params.append(start)
     if end:
-        query += " AND date <= ?"
+        query += " AND date_to <= ?"
         params.append(end)
     if source:
         query += " AND source = ?"
